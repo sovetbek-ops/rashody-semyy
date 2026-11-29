@@ -343,6 +343,8 @@
     const available = income === null || allocated === null ? null : income - allocated;
     ["overview", "budget"].forEach((view) => {
       Object.entries({ income, allocated, expenses: spent, unspent, paid, reserved, saved, available }).forEach(([name, amount]) => {
+        // На обзоре обычные траты уже показаны в верхней карточке «Потрачено».
+        if (view === "overview" && name === "expenses") return;
         const element = byId(`${view}-family-${name}`);
         const text = budgetMoney(amount);
         if (element.textContent !== text) element.textContent = text;

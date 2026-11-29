@@ -49,10 +49,10 @@
       <section id="view-overview" aria-label="Обзор">
         <div class="overview-month"><p class="eyebrow">ТЕКУЩИЙ МЕСЯЦ</p><p id="month-label"></p></div>
         <dl class="overview-metrics" aria-label="Показатели текущего месяца">
-          <div class="metric metric-spent"><dt>Потрачено</dt><dd id="month-total" aria-live="polite">0 ₸</dd><dd class="metric-note">Все статьи месяца</dd></div>
-          <div class="metric"><dt>Бюджет по лимитам</dt><dd id="overview-budget-total">Не задан</dd><dd id="overview-limit-count" class="metric-note">Лимиты: 0 из 0</dd></div>
-          <div class="metric"><dt>Остаток по лимитам</dt><dd id="overview-remaining">—</dd><dd class="metric-note">План минус все траты месяца</dd></div>
-          <div class="metric"><dt>Записей за месяц</dt><dd id="overview-expense-count">0</dd><dd class="metric-note">По датам трат</dd></div>
+          <div class="metric metric-spent"><dt>Потрачено</dt><dd id="month-total" aria-live="polite" tabindex="-1">0 ₸</dd><dd class="metric-note">Все статьи месяца</dd></div>
+          <div class="metric metric-budget"><dt>Бюджет по лимитам</dt><dd id="overview-budget-total">Не задан</dd><dd id="overview-limit-count" class="metric-note">Лимиты: 0 из 0</dd></div>
+          <div class="metric metric-remaining"><dt>Остаток по лимитам</dt><dd id="overview-remaining">—</dd><dd class="metric-note">План минус все траты месяца</dd></div>
+          <div class="metric metric-count"><dt>Записей за месяц</dt><dd id="overview-expense-count">0</dd><dd class="metric-note">По датам трат</dd></div>
         </dl>
         <p id="overview-budget-note" class="budget-note">Задайте лимиты в разделе «Бюджет».</p>
         <p id="overview-budget-warning" class="budget-warning" role="status" hidden></p>
@@ -62,11 +62,15 @@
           <dl class="family-summary" aria-label="Итоги денег семьи">
             <div><dt>Доходы месяца</dt><dd id="overview-family-income">0 ₸</dd></div>
             <div><dt>Распределено и потрачено</dt><dd id="overview-family-allocated">0 ₸</dd></div>
-            <div class="family-free"><dt>Свободный остаток</dt><dd id="overview-family-available" aria-live="polite" aria-atomic="true">0 ₸</dd></div>
+            <div class="family-free">
+              <dt>Свободный остаток</dt>
+              <dd id="overview-family-available" aria-live="polite" aria-atomic="true">0 ₸</dd>
+              <dd class="family-free-action"><button type="button" data-view="budget" aria-controls="view-budget">Управлять бюджетом <span aria-hidden="true">→</span></button></dd>
+            </div>
           </dl>
           <h3 id="overview-family-breakdown-heading" class="family-details-title">Из чего складывается распределение</h3>
+          <p class="budget-note family-reference">Обычные траты — <a href="#month-total">«Потрачено» выше</a>.</p>
           <dl class="family-breakdown" aria-labelledby="overview-family-breakdown-heading">
-            <div><dt>Обычные траты</dt><dd id="overview-family-expenses">0 ₸</dd></div>
             <div><dt>Осталось в повседневном плане</dt><dd id="overview-family-unspent">0 ₸</dd></div>
             <div><dt>Оплачено обязательных</dt><dd id="overview-family-paid">0 ₸</dd></div>
             <div><dt>Резерв обязательств</dt><dd id="overview-family-reserved">0 ₸</dd></div>
