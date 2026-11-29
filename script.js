@@ -1,5 +1,39 @@
 "use strict";
 
+// Настройка оформления хранится отдельно от финансовых документов.
+(() => {
+  const key = "family-theme-v1";
+  const choice = document.getElementById("theme-choice");
+  const status = document.getElementById("theme-status");
+  const system = window.matchMedia("(prefers-color-scheme: dark)");
+  let preference = "system";
+  try {
+    const saved = localStorage.getItem(key);
+    if (["system", "light", "dark"].includes(saved)) preference = saved;
+  } catch {
+    // Если чтение запрещено, начинаем с темы устройства.
+  }
+  const apply = () => {
+    document.documentElement.dataset.theme = preference === "system"
+      ? (system.matches ? "dark" : "light") : preference;
+  };
+  choice.value = preference;
+  apply();
+  system.addEventListener("change", apply);
+  choice.addEventListener("change", () => {
+    preference = choice.value;
+    apply();
+    try {
+      localStorage.setItem(key, preference);
+      status.hidden = true;
+      status.textContent = "";
+    } catch {
+      status.textContent = "Тема выбрана до закрытия страницы. Сохранить выбор не удалось.";
+      status.hidden = false;
+    }
+  });
+})();
+
 (() => {
   const STORAGE_KEY = "family-expenses-v1";
   const BUDGET_KEY = "family-budgets-v1";

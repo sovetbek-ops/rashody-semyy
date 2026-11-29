@@ -25,7 +25,18 @@
     <main id="main-content" tabindex="-1">
       <header class="page-header">
         <div><p class="eyebrow">СЕМЕЙНЫЕ ФИНАНСЫ</p><h1 id="page-title" tabindex="-1">Обзор</h1><p id="page-description" class="intro">Расходы семьи за текущий месяц.</p></div>
-        <button type="button" class="primary" data-open-expense><span aria-hidden="true">+</span> Добавить трату</button>
+        <div class="header-actions">
+          <div class="theme-field">
+            <label for="theme-choice">Тема</label>
+            <select id="theme-choice" aria-describedby="theme-status">
+              <option value="system">Как на устройстве</option>
+              <option value="light">Светлая</option>
+              <option value="dark">Тёмная</option>
+            </select>
+            <p id="theme-status" class="theme-status" role="status" hidden></p>
+          </div>
+          <button type="button" class="primary" data-open-expense><span aria-hidden="true">+</span> Добавить трату</button>
+        </div>
       </header>
       <div class="app-errors">
         <p id="storage-error" class="error" role="alert" hidden></p>
