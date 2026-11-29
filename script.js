@@ -22,7 +22,7 @@
 
   function showView(view, focusAmount = false) {
     if (!views[view]) return;
-    render();
+    refreshData();
     Object.keys(views).forEach((name) => { byId(`view-${name}`).hidden = name !== view; });
     document.querySelectorAll(".nav-button").forEach((button) => {
       if (button.dataset.view === view) button.setAttribute("aria-current", "page");
@@ -321,7 +321,7 @@
     return JSON.stringify([payment, obligations.rules.find((rule) => rule.id === payment.ruleId)]);
   }
 
-  function renderObligationPayment() {
+  function renderObligationPayment(now = new Date()) {
     byId("obligation-payment-editor").hidden = !obligationPaymentAction;
     if (!obligationPaymentAction) return;
     const action = obligationPaymentAction;
@@ -331,7 +331,7 @@
     byId("confirm-obligation-payment").disabled = obligationWritePending || !obligationsReadable || action.stale;
     byId("cancel-obligation-payment").disabled = obligationWritePending;
     byId("obligation-paid-date").disabled = obligationWritePending || action.cancel;
-    byId("obligation-paid-date").max = localDate();
+    byId("obligation-paid-date").max = localDate(now);
     const date = byId("obligation-paid-date").value;
     byId("obligation-paid-date-display").textContent = validDate(date) ? `Выбрано: ${displayDate(date)}` : "";
   }
@@ -360,8 +360,8 @@
     if (!byId("view-obligations").hidden) (byId(`obligation-action-${id}`) || byId("obligation-list-heading")).focus();
   }
 
-  byId("obligation-list-filter").addEventListener("change", renderObligations);
-  byId("obligation-paid-date").addEventListener("input", renderObligationPayment);
+  byId("obligation-list-filter").addEventListener("change", () => renderObligations());
+  byId("obligation-paid-date").addEventListener("input", () => renderObligationPayment());
   byId("cancel-obligation-payment").addEventListener("click", () => {
     if (obligationWritePending || !obligationPaymentAction) return;
     const id = obligationPaymentAction.id;
@@ -474,8 +474,8 @@
 
   // Rebuild expected dates from the original rule; existing paid and unpaid
   // occurrences both occupy their dates, including after moving the clock back.
-  function appendMissingObligationPayments(saved) {
-    const today = localDate();
+  function appendMissingObligationPayments(saved, now = new Date()) {
+    const today = localDate(now);
     const occurrences = new Set(saved.payments.map((payment) => `${payment.ruleId}:${payment.date}`));
     const ids = new Set([...saved.rules, ...saved.payments].map((item) => item.id));
     const added = [];
@@ -493,16 +493,16 @@
     return added.length ? { ...saved, payments: [...saved.payments, ...added] } : saved;
   }
 
-  async function synchronizeObligationSchedule() {
+  async function synchronizeObligationSchedule(now = new Date()) {
     if (obligationWritePending || !obligationsReadable) return;
     // Avoid rewriting storage or rebuilding controls when nothing is due.
-    if (appendMissingObligationPayments(obligations) === obligations) {
+    if (appendMissingObligationPayments(obligations, now) === obligations) {
       obligationScheduleReady = true;
       return;
     }
     obligationWritePending = true;
     obligationScheduleReady = false;
-    renderObligations();
+    renderObligations(now);
     try {
       const synchronize = () => {
         loadObligations();
@@ -518,14 +518,16 @@
       obligationStorageError("Не удалось создать платежи за новые месяцы. Резерв и свободный остаток пока неизвестны. Попробуйте обновить страницу.");
     } finally {
       obligationWritePending = false;
-      renderObligations();
+      // Refresh every date-dependent view after waiting for the write lock.
+      // A failed schedule is retried by the next refresh, not recursively here.
+      render(new Date(), false);
     }
   }
 
-  function renderObligations() {
-    renderFamilyMoney();
-    renderObligationPayment();
-    const today = localDate();
+  function renderObligations(now = new Date()) {
+    renderFamilyMoney(now);
+    renderObligationPayment(now);
+    const today = localDate(now);
     if (!obligationDateEdited && !obligationConfirmation) byId("obligation-date").value = today;
     const date = byId("obligation-date").value;
     byId("obligation-date-display").textContent = validDate(date) ? `Выбрано: ${displayDate(date)}` : "";
@@ -702,8 +704,7 @@
     });
   }
 
-  function updateIncomeDates() {
-    const now = new Date();
+  function updateIncomeDates(now = new Date()) {
     if (!incomeDateEdited) byId("income-date").value = localDate(now);
     if (!incomeActivePeriod || incomeActivePeriod === "all") return;
     const first = new Date(now);
@@ -718,9 +719,9 @@
     incomeEnd.value = last;
   }
 
-  function renderIncomes() {
-    renderFamilyMoney();
-    updateIncomeDates();
+  function renderIncomes(now = new Date()) {
+    renderFamilyMoney(now);
+    updateIncomeDates(now);
     renderIncomeEdit();
     renderIncomeDelete();
     document.querySelectorAll("[data-income-edit]").forEach((button) => {
@@ -2208,11 +2209,10 @@
     byId("overview-budget-categories").replaceChildren(fragment);
   }
 
-  function render() {
-    const now = new Date();
-    void synchronizeObligationSchedule();
-    renderObligations();
-    renderIncomes();
+  function render(now = new Date(), synchronizeSchedule = true) {
+    if (synchronizeSchedule) void synchronizeObligationSchedule(now);
+    renderObligations(now);
+    renderIncomes(now);
     renderSavings(now);
     if (!dateEdited) byId("date").value = localDate(now);
     renderBudget(now);
@@ -2426,40 +2426,32 @@
   });
   [start, end].forEach((input) => input.addEventListener("input", () => { markPeriod(""); render(); }));
   byId("date").addEventListener("input", () => { dateEdited = true; });
-  window.addEventListener("storage", (event) => {
-    if (event.key !== INCOME_KEY && event.key !== null) return;
-    loadIncomes();
-    byId("income-status").textContent = "";
-    renderIncomes();
-  });
-  window.addEventListener("storage", (event) => {
-    if (event.key !== DAILY_KEY && event.key !== SAVINGS_KEY && event.key !== null) return;
-    if (event.key === SAVINGS_KEY || event.key === null) {
-      loadSavings();
-      byId("goal-status").textContent = "";
-    }
-    if (event.key === DAILY_KEY || event.key === null) {
-      load();
-      byId("delete-status").textContent = "";
-      byId("article-status").textContent = "";
-    }
-    render();
-  });
-  window.addEventListener("storage", (event) => {
-    if (event.key !== OBLIGATION_KEY && event.key !== null) return;
-    loadObligations();
-    byId("obligation-status").textContent = "";
-    void synchronizeObligationSchedule();
-    renderObligations();
-  });
-  window.addEventListener("focus", () => { load(); loadObligations(); loadIncomes(); loadSavings(); render(); });
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") { load(); loadObligations(); loadIncomes(); loadSavings(); render(); }
-  });
-  setInterval(() => {
+  function refreshData() {
     load();
+    loadObligations();
+    loadIncomes();
+    loadSavings();
     render();
-  }, 60000);
+  }
+
+  window.addEventListener("storage", (event) => {
+    if (![DAILY_KEY, INCOME_KEY, SAVINGS_KEY, OBLIGATION_KEY, null].includes(event.key)) return;
+    const statuses = [
+      [DAILY_KEY, ["delete-status", "article-status"]],
+      [INCOME_KEY, ["income-status"]],
+      [SAVINGS_KEY, ["goal-status"]],
+      [OBLIGATION_KEY, ["obligation-status"]]
+    ];
+    statuses.forEach(([key, ids]) => {
+      if (event.key === key || event.key === null) ids.forEach((id) => { byId(id).textContent = ""; });
+    });
+    refreshData();
+  });
+  window.addEventListener("focus", refreshData);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshData();
+  });
+  setInterval(refreshData, 60000);
   byId("date").value = localDate();
   byId("income-date").value = localDate();
   loadObligations();
