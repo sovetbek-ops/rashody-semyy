@@ -2059,6 +2059,28 @@
         if (item.date.startsWith(`${month}-`)) dailyTotals[Number(item.date.slice(8)) - 1] += BigInt(item.amount);
       });
     }
+    const today = localDate(now);
+    const dayPlans = budgetsReadable ? daily.articles.map((article) => articleDayPlan(article, now)).filter((plan) => plan !== null) : null;
+    const dayPlan = dayPlans?.length ? dayPlans.reduce((sum, plan) => sum + plan, 0n) : null;
+    const todaySpent = storageReadable ? dailyTotals[now.getDate() - 1] : null;
+    byId("daily-today").dateTime = today;
+    byId("daily-today").textContent = `Сегодня: ${displayDate(today)}`;
+    byId("daily-plan").textContent = !budgetsReadable ? "—" : dayPlan === null ? "Ориентир не задан" : money(dayPlan);
+    byId("daily-spent").textContent = budgetMoney(todaySpent);
+    const canCompare = dayPlan !== null && todaySpent !== null;
+    const remainingText = canCompare && todaySpent <= dayPlan ? `Осталось на сегодня: ${money(dayPlan - todaySpent)}` : "";
+    const warningText = canCompare && todaySpent > dayPlan
+      ? `Выше дневного ориентира на ${money(todaySpent - dayPlan)}. Это превышение за день. Остаток месяца показан в бюджете по лимитам.` : "";
+    [["daily-remaining", remainingText], ["daily-warning", warningText]].forEach(([id, text]) => {
+      const element = byId(id);
+      if (element.textContent !== text) element.textContent = text;
+      element.hidden = !text;
+    });
+    byId("daily-plan-note").textContent = !budgetsReadable || !storageReadable
+      ? "Часть данных недоступна. Дневное сравнение пока невозможно."
+      : dayPlan === null ? "Задайте активные лимиты в бюджете, чтобы видеть дневной ориентир."
+        : "Ориентир — по активным лимитам. Потрачено — по всем обычным тратам. Превышение не уменьшает ориентир следующего дня.";
+    byId("daily-set-budget").hidden = !budgetsReadable || dayPlan !== null;
     const maximum = dailyTotals.reduce((max, amount) => amount > max ? amount : max, 0n);
     const state = byId("daily-state");
     state.textContent = storageReadable ? "В этом месяце трат пока нет" : "Не удалось прочитать траты. Динамика пока недоступна.";

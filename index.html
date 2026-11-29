@@ -66,6 +66,15 @@
         <div class="overview-analytics">
           <section class="card" aria-labelledby="daily-heading">
             <h2 id="daily-heading">Расходы по дням</h2>
+            <p class="budget-note"><time id="daily-today"></time></p>
+            <dl class="goal-values">
+              <div><dt>Ориентир на сегодня</dt><dd id="daily-plan">—</dd></div>
+              <div><dt>Потрачено сегодня</dt><dd id="daily-spent">—</dd></div>
+            </dl>
+            <p id="daily-remaining" class="budget-note" role="status" hidden></p>
+            <p id="daily-warning" class="budget-warning" role="status" hidden></p>
+            <p id="daily-plan-note" class="budget-note"></p>
+            <button id="daily-set-budget" type="button" data-view="budget" aria-controls="view-budget" hidden>Настроить бюджет</button>
             <p class="budget-note">Каждый столбец — один день текущего месяца.</p>
             <p id="daily-state" class="analytics-state">В этом месяце трат пока нет</p>
             <figure id="daily-figure" class="daily-figure" aria-labelledby="daily-heading" aria-describedby="daily-scale">
