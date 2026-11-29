@@ -309,11 +309,14 @@
     const available = income === null || allocated === null ? null : income - allocated;
     ["overview", "budget"].forEach((view) => {
       Object.entries({ income, allocated, expenses: spent, unspent, paid, reserved, saved, available }).forEach(([name, amount]) => {
-        byId(`${view}-family-${name}`).textContent = budgetMoney(amount);
+        const element = byId(`${view}-family-${name}`);
+        const text = budgetMoney(amount);
+        if (element.textContent !== text) element.textContent = text;
       });
       const warning = byId(`${view}-family-warning`);
-      warning.textContent = available === null ? "Часть данных недоступна. Свободный остаток неизвестен." : available < 0n ? `Не хватает для распределения: ${money(-available)}` : "";
-      warning.hidden = !warning.textContent;
+      const warningText = available === null ? "Часть данных недоступна. Свободный остаток неизвестен." : available < 0n ? `Не хватает для распределения: ${money(-available)}` : "";
+      if (warning.textContent !== warningText) warning.textContent = warningText;
+      warning.hidden = !warningText;
     });
   }
 
@@ -1989,8 +1992,9 @@
     byId("budget-remaining").textContent = remainingTotal === null ? "—" : remainingTotal < 0n ? `−${money(-remainingTotal)}` : money(remainingTotal);
     byId("budget-limit-count").textContent = `Лимиты заданы: ${budgetsReadable ? limits.length : "—"} из ${daily.articles.filter((article) => !article.archived).length}`;
     const totalWarning = byId("budget-warning");
-    totalWarning.textContent = remainingTotal !== null && remainingTotal < 0n ? `Перерасход бюджета: ${money(-remainingTotal)}` : "";
-    totalWarning.hidden = !totalWarning.textContent;
+    const totalWarningText = remainingTotal !== null && remainingTotal < 0n ? `Перерасход бюджета: ${money(-remainingTotal)}` : "";
+    if (totalWarning.textContent !== totalWarningText) totalWarning.textContent = totalWarningText;
+    totalWarning.hidden = !totalWarningText;
     categories.forEach((category, index) => {
       const article = daily.articles[index];
       const stats = articleTotals.get(category);
@@ -2155,8 +2159,9 @@
       ? "Задайте лимиты в разделе «Бюджет», чтобы видеть остатки."
       : "Остаток рассчитан по активным лимитам. Расходы включают все статьи, в том числе архивные и без лимита.";
     const warning = byId("overview-budget-warning");
-    warning.textContent = remainingTotal !== null && remainingTotal < 0n ? `Перерасход бюджета: ${money(-remainingTotal)}` : "";
-    warning.hidden = !warning.textContent;
+    const warningText = remainingTotal !== null && remainingTotal < 0n ? `Перерасход бюджета: ${money(-remainingTotal)}` : "";
+    if (warning.textContent !== warningText) warning.textContent = warningText;
+    warning.hidden = !warningText;
     const fragment = document.createDocumentFragment();
     categories.forEach((category, index) => {
       if (daily.articles[index].archived) return;
