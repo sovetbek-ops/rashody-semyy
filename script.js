@@ -2092,6 +2092,14 @@
     byId("recent-expenses").replaceChildren(fragment);
   }
 
+  function categoryChartColor(id) {
+    // Цвет зависит от постоянного id, а не от места статьи в списке.
+    const colors = ["--chart-pink", "--chart-purple", "--chart-blue", "--chart-amber"];
+    let hash = 0;
+    for (let index = 0; index < id.length; index += 1) hash = (hash * 31 + id.charCodeAt(index)) >>> 0;
+    return `var(${colors[hash % colors.length]})`;
+  }
+
   function renderOverviewAnalytics(now, month, spentByCategory, spentTotal) {
     const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const dailyTotals = Array(daysInMonth).fill(0n);
@@ -2135,7 +2143,7 @@
       const date = `${month}-${String(day).padStart(2, "0")}`;
       if (storageReadable) {
         const column = document.createElement("div");
-        column.className = "day-column";
+        column.className = date === today ? "day-column is-today" : "day-column";
         const bar = document.createElement("div");
         bar.className = "day-bar";
         bar.style.height = `${maximum ? Number(amount * 10000n / maximum) / 100 : 0}%`;
@@ -2159,13 +2167,37 @@
     byId("daily-chart").style.gridTemplateColumns = `repeat(${daysInMonth}, minmax(0, 1fr))`;
     byId("daily-chart").replaceChildren(chart);
     byId("daily-totals").replaceChildren(dates);
+    const categoryState = byId("month-category-state");
+    categoryState.textContent = storageReadable ? "В этом месяце трат пока нет" : "Не удалось прочитать траты. Распределение по статьям недоступно.";
+    categoryState.hidden = storageReadable && spentTotal > 0n;
+    byId("month-category-chart").toggleAttribute("hidden", !storageReadable);
+    const segments = document.createDocumentFragment();
+    let accumulated = 0n;
+    let previousEnd = 0;
     const categoryRows = document.createDocumentFragment();
     categories.forEach((category) => {
       const row = document.createElement("div");
+      const color = categoryChartColor(category);
+      row.style.setProperty("--category-color", color);
       const name = document.createElement("dt");
       name.textContent = categoryName(category);
       const value = document.createElement("dd");
       const amount = spentByCategory.get(category);
+      if (storageReadable && spentTotal > 0n && amount > 0n) {
+        accumulated += amount;
+        // Делим целые суммы до преобразования в Number, в том числе для больших итогов.
+        const end = Number(accumulated * 1000000n / spentTotal);
+        const segment = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        segment.setAttribute("cx", "60");
+        segment.setAttribute("cy", "60");
+        segment.setAttribute("r", "46");
+        segment.setAttribute("pathLength", "100");
+        segment.setAttribute("stroke-dasharray", `${(end - previousEnd) / 10000} ${(1000000 - end + previousEnd) / 10000}`);
+        segment.setAttribute("stroke-dashoffset", String(-previousEnd / 10000));
+        segment.style.stroke = color;
+        segments.append(segment);
+        previousEnd = end;
+      }
       const sum = document.createElement("span");
       sum.textContent = storageReadable ? money(amount) : "—";
       const track = document.createElement("span");
@@ -2180,6 +2212,7 @@
       row.append(name, value);
       categoryRows.append(row);
     });
+    byId("month-category-segments").replaceChildren(segments);
     byId("month-category-totals").replaceChildren(categoryRows);
   }
 

@@ -104,6 +104,11 @@
           <section class="card" aria-labelledby="month-categories-heading">
             <h2 id="month-categories-heading">Статьи месяца</h2>
             <p class="budget-note">Суммы и доли в расходах текущего месяца.</p>
+            <p id="month-category-state" class="analytics-state">В этом месяце трат пока нет</p>
+            <svg id="month-category-chart" class="category-ring" viewBox="0 0 120 120" width="240" height="240" aria-hidden="true" focusable="false">
+              <circle class="category-ring-track" cx="60" cy="60" r="46"></circle>
+              <g id="month-category-segments" transform="rotate(-90 60 60)"></g>
+            </svg>
             <dl id="month-category-totals" class="month-category-totals"></dl>
           </section>
         </div>
