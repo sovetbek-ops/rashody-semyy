@@ -293,20 +293,26 @@
   let obligationPaymentAction = null;
   let obligationScheduleReady = true;
 
-  function renderFamilyMoney() {
-    const month = localDate().slice(0, 7);
+  function renderFamilyMoney(now = new Date()) {
+    const month = localDate(now).slice(0, 7);
     const income = incomesReadable ? total(incomes.records.filter((item) => item.date.startsWith(month))) : null;
     const spent = storageReadable ? total(expenses.filter((item) => item.date.startsWith(month))) : null;
     const paid = obligationsReadable ? total(obligations.payments.filter((item) => item.status === "paid" && item.paidDate.startsWith(month))) : null;
     const reserved = obligationsReadable && obligationScheduleReady ? total(obligations.payments.filter((item) => item.status === "unpaid")) : null;
-    const available = [income, spent, paid, reserved].includes(null) ? null : income - spent - paid - reserved;
-    const formatted = (amount) => amount === null ? "—" : amount < 0n ? `−${money(-amount)}` : money(amount);
+    const plan = budgetsReadable ? monthBudgetPlan(now) : null;
+    const unspent = plan === null || spent === null ? null : plan > spent ? plan - spent : 0n;
+    const saved = savingsReadable ? savings.goals.reduce((sum, goal) => {
+      const balance = goalBalance(goal);
+      return sum + (balance > 0n ? balance : 0n);
+    }, 0n) : null;
+    const allocated = [spent, unspent, paid, reserved, saved].includes(null) ? null : spent + unspent + paid + reserved + saved;
+    const available = income === null || allocated === null ? null : income - allocated;
     ["overview", "budget"].forEach((view) => {
-      Object.entries({ income, expenses: spent, paid, reserved, available }).forEach(([name, amount]) => {
-        byId(`${view}-family-${name}`).textContent = formatted(amount);
+      Object.entries({ income, allocated, expenses: spent, unspent, paid, reserved, saved, available }).forEach(([name, amount]) => {
+        byId(`${view}-family-${name}`).textContent = budgetMoney(amount);
       });
       const warning = byId(`${view}-family-warning`);
-      warning.textContent = available === null ? "Не удалось прочитать часть данных. Доступная сумма неизвестна." : available < 0n ? `Не хватает: ${money(-available)}` : "";
+      warning.textContent = available === null ? "Часть данных недоступна. Свободный остаток неизвестен." : available < 0n ? `Не хватает для распределения: ${money(-available)}` : "";
       warning.hidden = !warning.textContent;
     });
   }
@@ -509,7 +515,7 @@
       if (navigator.locks?.request) await navigator.locks.request(OBLIGATION_KEY, synchronize);
       else synchronize();
     } catch {
-      obligationStorageError("Не удалось создать платежи за новые месяцы. Резерв и доступная сумма пока неизвестны. Попробуйте обновить страницу.");
+      obligationStorageError("Не удалось создать платежи за новые месяцы. Резерв и свободный остаток пока неизвестны. Попробуйте обновить страницу.");
     } finally {
       obligationWritePending = false;
       renderObligations();
@@ -900,6 +906,7 @@
   }
 
   function renderSavings(now) {
+    renderFamilyMoney(now);
     goalFields.forEach((id) => { byId(id).disabled = savingsWritePending; });
     byId("create-goal").disabled = !savingsReadable || savingsWritePending;
     byId("save-goal").disabled = !savingsReadable || savingsWritePending;
@@ -1891,6 +1898,11 @@
     return sum;
   }
 
+  function monthBudgetPlan(now) {
+    const { monthStart, monthEnd } = budgetCalendar(now);
+    return daily.articles.reduce((sum, article) => sum + (articlePlanBetween(article, monthStart, monthEnd) ?? 0n), 0n);
+  }
+
   function articleBudget(article, now, calendar) {
     const weekly = article.period === "week";
     const start = localDate(weekly ? calendar.weekStart : calendar.monthStart);
@@ -1904,8 +1916,7 @@
       label: `${weekly ? "Неделя" : "Месяц"} · ${displayDate(start)}–${displayDate(end)}`,
       limit, spent, remaining: limit !== null && spent !== null ? limit - spent : null,
       dayPlan: articleDayPlan(article, now),
-      weekPlan: articlePlanBetween(article, weekStart, weekEnd),
-      monthPlan: articlePlanBetween(article, calendar.monthStart, calendar.monthEnd)
+      weekPlan: articlePlanBetween(article, weekStart, weekEnd)
     };
   }
 
@@ -1968,8 +1979,8 @@
     });
     byId("budget-expenses-error").textContent = storageReadable ? "" : "Не удалось прочитать траты. Потраченные суммы и остатки пока недоступны.";
     byId("budget-expenses-error").hidden = storageReadable;
-    const limits = [...articleTotals.values()].filter((stats) => stats.monthPlan !== null);
-    const budgetTotal = limits.reduce((sum, stats) => sum + stats.monthPlan, 0n);
+    const limits = [...articleTotals.values()].filter((stats) => stats.limit !== null);
+    const budgetTotal = monthBudgetPlan(now);
     const spentTotal = [...spentByCategory.values()].reduce((sum, amount) => sum + amount, 0n);
     const remainingTotal = storageReadable && budgetsReadable && limits.length ? budgetTotal - spentTotal : null;
     byId("budget-total").textContent = !budgetsReadable ? "—" : limits.length ? money(budgetTotal) : "Не задан";

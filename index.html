@@ -47,13 +47,19 @@
         <p id="overview-budget-warning" class="budget-warning" role="status" hidden></p>
         <section class="card" aria-labelledby="overview-family-heading">
           <h2 id="overview-family-heading">Деньги семьи</h2>
-          <p class="budget-note">Доходы и расходы текущего месяца. В резерве — все неоплаченные обязательства, включая будущие и просроченные.</p>
+          <p class="budget-note">Доходы и траты — за месяц. Резерв — все неоплаченные платежи. Накопления — положительные остатки целей за всё время.</p>
           <dl class="goal-values">
             <div><dt>Доходы месяца</dt><dd id="overview-family-income">0 ₸</dd></div>
+            <div><dt>Распределено и потрачено</dt><dd id="overview-family-allocated">0 ₸</dd></div>
+            <div><dt>Свободный остаток</dt><dd id="overview-family-available" aria-live="polite">0 ₸</dd></div>
+          </dl>
+          <p class="budget-note">Из распределённых и потраченных денег:</p>
+          <dl class="goal-values">
             <div><dt>Обычные траты</dt><dd id="overview-family-expenses">0 ₸</dd></div>
+            <div><dt>Осталось в повседневном плане</dt><dd id="overview-family-unspent">0 ₸</dd></div>
             <div><dt>Оплачено обязательных</dt><dd id="overview-family-paid">0 ₸</dd></div>
-            <div><dt>В резерве</dt><dd id="overview-family-reserved">0 ₸</dd></div>
-            <div><dt>Доступно</dt><dd id="overview-family-available" aria-live="polite">0 ₸</dd></div>
+            <div><dt>Резерв обязательств</dt><dd id="overview-family-reserved">0 ₸</dd></div>
+            <div><dt>В накоплениях</dt><dd id="overview-family-saved">0 ₸</dd></div>
           </dl>
           <p id="overview-family-warning" class="budget-warning" role="status" hidden></p>
         </section>
@@ -132,13 +138,19 @@
       <section id="view-budget" aria-label="Бюджет" hidden>
         <section class="card" aria-labelledby="budget-family-heading">
           <h2 id="budget-family-heading">Деньги семьи</h2>
-          <p class="budget-note">Доходы и расходы текущего месяца. В резерве — все неоплаченные обязательства, включая будущие и просроченные.</p>
+          <p class="budget-note">Доходы и траты — за месяц. Резерв — все неоплаченные платежи. Накопления — положительные остатки целей за всё время.</p>
           <dl class="goal-values">
             <div><dt>Доходы месяца</dt><dd id="budget-family-income">0 ₸</dd></div>
+            <div><dt>Распределено и потрачено</dt><dd id="budget-family-allocated">0 ₸</dd></div>
+            <div><dt>Свободный остаток</dt><dd id="budget-family-available" aria-live="polite">0 ₸</dd></div>
+          </dl>
+          <p class="budget-note">Из распределённых и потраченных денег:</p>
+          <dl class="goal-values">
             <div><dt>Обычные траты</dt><dd id="budget-family-expenses">0 ₸</dd></div>
+            <div><dt>Осталось в повседневном плане</dt><dd id="budget-family-unspent">0 ₸</dd></div>
             <div><dt>Оплачено обязательных</dt><dd id="budget-family-paid">0 ₸</dd></div>
-            <div><dt>В резерве</dt><dd id="budget-family-reserved">0 ₸</dd></div>
-            <div><dt>Доступно</dt><dd id="budget-family-available" aria-live="polite">0 ₸</dd></div>
+            <div><dt>Резерв обязательств</dt><dd id="budget-family-reserved">0 ₸</dd></div>
+            <div><dt>В накоплениях</dt><dd id="budget-family-saved">0 ₸</dd></div>
           </dl>
           <p id="budget-family-warning" class="budget-warning" role="status" hidden></p>
         </section>
@@ -250,6 +262,7 @@
           <p id="delete-goal-name" class="goal-description"></p>
           <dl class="goal-values"><div><dt>Целевая сумма</dt><dd id="delete-goal-target">—</dd></div><div><dt>Накоплено</dt><dd id="delete-goal-balance">—</dd></div></dl>
           <p>Восстановить их нельзя.</p>
+          <p class="budget-note">Положительный остаток удалённой цели перестанет учитываться в накоплениях и увеличит свободный остаток семьи. Это изменение учёта, а не поступление денег. Удаление цели с нулевым или отрицательным остатком не меняет свободный остаток.</p>
           <p id="delete-goal-state" class="error" role="status"></p>
           <div class="form-footer"><button id="cancel-delete-goal" type="button">Отмена</button><button id="confirm-delete-goal" class="danger" type="button">Удалить цель</button></div>
         </section>
