@@ -1736,7 +1736,7 @@
   }
 
   function articleNameError(name, exceptId = null) {
-    if (!name || name.length > 100) return "Введите название от 1 до 100 символов.";
+    if (!name || Array.from(name).length > 100) return "Введите название от 1 до 100 символов.";
     if (daily.articles.some((article) => article.id !== exceptId && article.name.trim().toLocaleLowerCase("ru-RU") === name.toLocaleLowerCase("ru-RU"))) {
       return "Такая статья уже есть. Выберите другое название или восстановите статью из архива.";
     }
