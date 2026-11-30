@@ -45,6 +45,49 @@
   let daily = { version: 1, articles: [], expenses: [], legacyBudgets: {} };
   const categoryName = (id) => daily.articles.find((article) => article.id === id)?.name || "Статья недоступна";
   const byId = (id) => document.getElementById(id);
+
+  // Разделяем тысячи, сохраняя позицию выделения относительно цифр.
+  ["amount", "article-amount"].forEach((id) => {
+    const field = byId(id);
+    const formatInput = () => {
+      const value = field.value;
+      if (!/^[\d \u00a0\u202f]*$/.test(value)) return;
+      const digits = value.replace(/[ \u00a0\u202f]/g, "");
+      const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      if (value === formatted) return;
+      const position = (offset) => {
+        const count = value.slice(0, offset).replace(/[ \u00a0\u202f]/g, "").length;
+        let index = 0;
+        let seen = 0;
+        while (index < formatted.length && seen < count) {
+          if (formatted[index] !== " ") seen++;
+          index++;
+        }
+        return index;
+      };
+      const start = position(field.selectionStart);
+      const end = position(field.selectionEnd);
+      const direction = field.selectionDirection;
+      field.value = formatted;
+      field.setSelectionRange(start, end, direction);
+    };
+    field.addEventListener("input", (event) => {
+      if (!event.isComposing) formatInput();
+    });
+    field.addEventListener("beforeinput", (event) => {
+      if (event.isComposing || !event.cancelable || field.selectionStart !== field.selectionEnd ||
+          !/^\d[\d ]*$/.test(field.value)) return;
+      const cursor = field.selectionStart;
+      const backward = event.inputType === "deleteContentBackward" && field.value[cursor - 1] === " ";
+      const forward = event.inputType === "deleteContentForward" && field.value[cursor] === " ";
+      if (!backward && !forward) return;
+      event.preventDefault();
+      field.setRangeText("", backward ? cursor - 2 : cursor, backward ? cursor : cursor + 2, "end");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    field.addEventListener("compositionend", formatInput);
+  });
+
   const views = {
     overview: ["Обзор", "Расходы семьи за текущий месяц."],
     expenses: ["Траты", "Записывайте расходы и выбирайте период просмотра."],
