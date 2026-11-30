@@ -10,8 +10,17 @@
 <body>
   <a class="skip-link" href="#main-content">К содержимому</a>
   <div class="app-shell">
-    <aside class="sidebar" aria-label="Семейные расходы">
-      <div class="brand"><span class="brand-icon" aria-hidden="true">⌂</span><div>Семейные расходы<small>Всё важное — рядом</small></div></div>
+    <header class="sidebar" aria-label="Семейные расходы">
+      <div class="topbar">
+        <button type="button" id="menu-toggle" class="brand" aria-expanded="false" aria-controls="section-menu"><span class="brand-icon" aria-hidden="true">⌂</span><span>Семейные расходы<small>Всё важное — рядом</small></span></button>
+        <div class="theme-buttons" role="group" aria-label="Тема оформления">
+          <button type="button" data-theme-choice="light" aria-label="Светлая тема" title="Светлая тема" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg></button>
+          <button type="button" data-theme-choice="dark" aria-label="Тёмная тема" title="Тёмная тема" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A9 9 0 0 1 9.8 3.5a9 9 0 1 0 10.7 10.7Z"/></svg></button>
+        </div>
+      </div>
+      <p id="theme-status" class="theme-status" role="status" hidden></p>
+      <div id="section-menu" class="section-menu" inert>
+      <div class="menu-content">
       <nav aria-label="Разделы приложения">
         <button type="button" class="nav-button" data-view="overview" aria-controls="view-overview" aria-current="page"><span aria-hidden="true">◫</span>Обзор<span class="nav-current" aria-hidden="true">Выбран</span></button>
         <button type="button" class="nav-button" data-view="expenses" aria-controls="view-expenses"><span aria-hidden="true">≡</span>Траты<span class="nav-current" aria-hidden="true">Выбран</span></button>
@@ -20,21 +29,13 @@
         <button type="button" class="nav-button" data-view="incomes" aria-controls="view-incomes"><span aria-hidden="true">＋</span>Доходы<span class="nav-current" aria-hidden="true">Выбран</span></button>
         <button type="button" class="nav-button" data-view="obligations" aria-controls="view-obligations"><span aria-hidden="true">▣</span>Обязательные платежи<span class="nav-current" aria-hidden="true">Выбран</span></button>
       </nav>
-      <p class="sidebar-note">Ваш семейный бюджет.<br>На вашем устройстве.</p>
-    </aside>
+      </div>
+      </div>
+    </header>
     <main id="main-content" tabindex="-1">
       <header class="page-header">
         <div><p class="eyebrow">СЕМЕЙНЫЕ ФИНАНСЫ</p><h1 id="page-title" tabindex="-1">Обзор</h1><p id="page-description" class="intro">Расходы семьи за текущий месяц.</p></div>
         <div class="header-actions">
-          <div class="theme-field">
-            <label for="theme-choice">Тема</label>
-            <select id="theme-choice" aria-describedby="theme-status">
-              <option value="system">Как на устройстве</option>
-              <option value="light">Светлая</option>
-              <option value="dark">Тёмная</option>
-            </select>
-            <p id="theme-status" class="theme-status" role="status" hidden></p>
-          </div>
           <button type="button" class="primary" data-open-expense><span aria-hidden="true">+</span> Добавить трату</button>
         </div>
       </header>

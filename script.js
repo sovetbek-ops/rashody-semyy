@@ -3,7 +3,7 @@
 // Настройка оформления хранится отдельно от финансовых документов.
 (() => {
   const key = "family-theme-v1";
-  const choice = document.getElementById("theme-choice");
+  const choices = document.querySelectorAll("[data-theme-choice]");
   const status = document.getElementById("theme-status");
   const system = window.matchMedia("(prefers-color-scheme: dark)");
   let preference = "system";
@@ -16,12 +16,14 @@
   const apply = () => {
     document.documentElement.dataset.theme = preference === "system"
       ? (system.matches ? "dark" : "light") : preference;
+    choices.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.themeChoice === document.documentElement.dataset.theme));
+    });
   };
-  choice.value = preference;
   apply();
   system.addEventListener("change", apply);
-  choice.addEventListener("change", () => {
-    preference = choice.value;
+  choices.forEach((button) => button.addEventListener("click", () => {
+    preference = button.dataset.themeChoice;
     apply();
     try {
       localStorage.setItem(key, preference);
@@ -31,7 +33,7 @@
       status.textContent = "Тема выбрана до закрытия страницы. Сохранить выбор не удалось.";
       status.hidden = false;
     }
-  });
+  }));
 })();
 
 (() => {
@@ -97,8 +99,27 @@
     obligations: ["Обязательные платежи", "Планируйте обязательные расходы семьи."]
   };
 
+  const menuToggle = byId("menu-toggle");
+  const menu = byId("section-menu");
+  function setMenuOpen(open) {
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menu.inert = !open;
+    menu.classList.toggle("is-open", open);
+  }
+  menuToggle.addEventListener("click", () => {
+    setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+  });
+  document.querySelector(".sidebar").addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+      event.preventDefault();
+      setMenuOpen(false);
+      menuToggle.focus();
+    }
+  });
+
   function showView(view, focusAmount = false) {
     if (!views[view]) return;
+    setMenuOpen(false);
     refreshData();
     Object.keys(views).forEach((name) => { byId(`view-${name}`).hidden = name !== view; });
     document.querySelectorAll(".nav-button").forEach((button) => {
