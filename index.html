@@ -4,6 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Семейные расходы</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <!-- Без Preflight: сохраняем существующее оформление страницы. -->
+  <style type="text/tailwindcss">
+    @layer theme, base, components, utilities;
+    @import "tailwindcss/theme.css" layer(theme);
+    @import "tailwindcss/utilities.css" layer(utilities);
+  </style>
+  <style type="text/tailwindcss">
+    @theme { }
+  </style>
   <link rel="stylesheet" href="styles.css?v=47017648c0f8">
   <script src="script.js?v=d9cdd19c73fa" defer></script>
 </head>
