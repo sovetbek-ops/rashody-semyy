@@ -661,22 +661,24 @@
     payments.forEach((payment) => {
       const rule = rules.get(payment.ruleId);
       const item = document.createElement("li");
-      item.className = "recent-expense";
+      item.className = "recent-expense md3-finance mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] gap-x-6 gap-y-2 rounded-lg border border-outline-variant bg-surface-container-high p-6 max-[760px]:grid-cols-1 max-[760px]:p-4 [&>*]:min-w-0 [&>*]:wrap-anywhere";
       const name = document.createElement("strong");
+      name.className = "md3-finance min-w-0 text-body font-bold wrap-anywhere";
       name.textContent = rule.name;
       const amount = document.createElement("strong");
-      amount.className = "recent-amount";
+      amount.className = "recent-amount md3-finance max-w-[300px] text-right text-body font-bold max-[760px]:max-w-full max-[760px]:text-left";
       amount.textContent = money(payment.amount);
       const details = document.createElement("span");
-      details.className = "recent-date";
+      details.className = "recent-date md3-finance col-span-full text-body-small text-on-surface-variant";
       details.textContent = `Срок: ${displayDate(payment.date)} · ${obligationFrequencies[rule.frequency]}`;
       const status = document.createElement("p");
-      status.className = "recent-comment";
+      status.className = "recent-comment md3-finance col-span-full mt-2 mb-0 whitespace-pre-wrap text-body-small text-on-surface-variant";
       status.textContent = payment.status === "paid" ? `Оплачен: ${displayDate(payment.paidDate)}` : `Не оплачен${payment.date < today ? " · Просрочен" : ""}`;
       item.append(name, amount, details, status);
       const actions = document.createElement("div");
-      actions.className = "goal-actions income-actions";
+      actions.className = "goal-actions income-actions md3-finance col-span-full mt-2 flex flex-wrap gap-4 max-[760px]:[&>button]:w-full";
       const button = document.createElement("button");
+      button.className = "md3-finance md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant border-outline bg-surface text-on-surface enabled:hover:bg-surface-container-high enabled:hover:border-primary";
       button.type = "button";
       button.id = `obligation-action-${payment.id}`;
       button.textContent = payment.status === "paid" ? "Отменить оплату" : "Оплатить";
@@ -860,26 +862,28 @@
     const fragment = document.createDocumentFragment();
     visible.forEach((record) => {
       const row = document.createElement("li");
-      row.className = "recent-expense";
+      row.className = "recent-expense md3-finance mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] gap-x-6 gap-y-2 rounded-lg border border-outline-variant bg-surface-container-high p-6 max-[760px]:grid-cols-1 max-[760px]:p-4 [&>*]:min-w-0 [&>*]:wrap-anywhere";
       const name = document.createElement("strong");
+      name.className = "md3-finance min-w-0 text-body font-bold wrap-anywhere";
       name.textContent = record.name;
       const amount = document.createElement("strong");
-      amount.className = "recent-amount";
+      amount.className = "recent-amount md3-finance max-w-[300px] text-right text-body font-bold max-[760px]:max-w-full max-[760px]:text-left";
       amount.textContent = money(record.amount);
       const date = document.createElement("time");
-      date.className = "recent-date";
+      date.className = "recent-date md3-finance col-span-full text-body-small text-on-surface-variant";
       date.dateTime = record.date;
       date.textContent = displayDate(record.date);
       row.append(name, amount, date);
       if (record.comment) {
         const comment = document.createElement("p");
-        comment.className = "recent-comment";
+        comment.className = "recent-comment md3-finance col-span-full mt-2 mb-0 whitespace-pre-wrap text-body-small text-on-surface-variant";
         comment.textContent = record.comment;
         row.append(comment);
       }
       const actions = document.createElement("div");
-      actions.className = "goal-actions income-actions";
+      actions.className = "goal-actions income-actions md3-finance col-span-full mt-2 flex flex-wrap gap-4 max-[760px]:[&>button]:w-full";
       const edit = document.createElement("button");
+      edit.className = "md3-finance md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant border-outline bg-surface text-on-surface enabled:hover:bg-surface-container-high enabled:hover:border-primary";
       edit.id = `income-edit-${record.id}`;
       edit.type = "button";
       edit.textContent = "Изменить";
@@ -892,7 +896,7 @@
       const remove = document.createElement("button");
       remove.id = `income-delete-${record.id}`;
       remove.type = "button";
-      remove.className = "danger";
+      remove.className = "danger md3-finance md3-finance md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant border-error bg-error-container text-on-error-container enabled:hover:bg-error enabled:hover:text-on-error";
       remove.textContent = "Удалить";
       remove.setAttribute("data-income-delete", record.id);
       remove.setAttribute("aria-controls", "income-delete-editor");
