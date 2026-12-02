@@ -1956,7 +1956,12 @@
         option.textContent = article.name;
         return option;
       });
-      select.replaceChildren(...options);
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Выберите статью";
+      placeholder.hidden = true;
+      if (options.length) options[0].defaultSelected = true;
+      select.replaceChildren(placeholder, ...options);
       if (active.some((article) => article.id === previous)) select.value = previous;
       else if (previous) select.value = "";
       renderedArticleChoices = signature;
@@ -2176,8 +2181,10 @@
     const dayPlans = budgetsReadable ? daily.articles.map((article) => articleDayPlan(article, now)).filter((plan) => plan !== null) : null;
     const dayPlan = dayPlans?.length ? dayPlans.reduce((sum, plan) => sum + plan, 0n) : null;
     const todaySpent = storageReadable ? dailyTotals[now.getDate() - 1] : null;
-    byId("daily-today").dateTime = today;
-    byId("daily-today").textContent = `Сегодня: ${displayDate(today)}`;
+    const todayTime = document.createElement("time");
+    todayTime.dateTime = today;
+    todayTime.textContent = `Сегодня: ${displayDate(today)}`;
+    byId("daily-today").replaceChildren(todayTime);
     byId("daily-plan").textContent = !budgetsReadable ? "—" : dayPlan === null ? "Ориентир не задан" : money(dayPlan);
     byId("daily-spent").textContent = budgetMoney(todaySpent);
     const canCompare = dayPlan !== null && todaySpent !== null;

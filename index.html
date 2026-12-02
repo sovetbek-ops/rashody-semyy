@@ -82,7 +82,7 @@
         <div class="overview-analytics">
           <section class="card daily-overview" aria-labelledby="daily-heading">
             <h2 id="daily-heading">Расходы по дням</h2>
-            <p class="budget-note daily-date"><time id="daily-today"></time></p>
+            <p class="budget-note daily-date"><span id="daily-today"></span></p>
             <dl class="daily-summary" aria-label="Ориентир и расходы сегодня">
               <div><dt>Ориентир на сегодня</dt><dd id="daily-plan">—</dd></div>
               <div><dt>Потрачено сегодня</dt><dd id="daily-spent">—</dd></div>
@@ -138,7 +138,7 @@
           <form id="expense-form" novalidate>
             <div class="form-grid">
               <div class="field"><label for="amount">Сумма, ₸</label><input id="amount" name="amount" type="text" inputmode="numeric" placeholder="Например, 5 000" required aria-describedby="amount-error"><p id="amount-error" class="error" hidden></p></div>
-              <div class="field"><label for="category">Статья</label><select id="category" name="category" required aria-describedby="category-error category-hint"></select><p id="category-error" class="error" hidden></p><p id="category-hint" class="budget-note" hidden>Сначала создайте статью в бюджете.</p><button id="expense-create-article" type="button" data-create-article hidden>Создать статью</button></div>
+              <div class="field"><label for="category">Статья</label><select id="category" name="category" required aria-describedby="category-error category-hint"><option value="" hidden>Выберите статью</option></select><p id="category-error" class="error" hidden></p><p id="category-hint" class="budget-note" hidden>Сначала создайте статью в бюджете.</p><button id="expense-create-article" type="button" data-create-article hidden>Создать статью</button></div>
               <div class="field"><label for="date">Дата</label><input id="date" name="date" type="date" required aria-describedby="date-error"><p id="date-error" class="error" hidden></p></div>
               <div class="field"><label for="comment">Комментарий <span>необязательно</span></label><input id="comment" name="comment" type="text" placeholder="На что потратили"></div>
             </div>
@@ -150,7 +150,7 @@
           <fieldset>
             <legend>Период</legend>
             <div class="period-dates"><div class="field"><label for="period-start">С</label><input type="date" id="period-start" aria-describedby="period-error"></div><div class="field"><label for="period-end">По</label><input type="date" id="period-end" aria-describedby="period-error"></div></div>
-            <div class="shortcuts" aria-label="Быстрый выбор периода"><button type="button" data-period="1" aria-pressed="false">Сутки</button><button type="button" data-period="7" aria-pressed="false">7 дней</button><button type="button" data-period="14" aria-pressed="false">14 дней</button><button type="button" data-period="month" aria-pressed="false">Месяц</button><button type="button" data-period="all" aria-pressed="true">Все</button></div>
+            <div class="shortcuts" role="group" aria-label="Быстрый выбор периода"><button type="button" data-period="1" aria-pressed="false">Сутки</button><button type="button" data-period="7" aria-pressed="false">7 дней</button><button type="button" data-period="14" aria-pressed="false">14 дней</button><button type="button" data-period="month" aria-pressed="false">Месяц</button><button type="button" data-period="all" aria-pressed="true">Все</button></div>
             <p id="period-error" class="error" role="alert" hidden></p>
           </fieldset>
           <div class="period-total"><span>Итого за период</span><strong id="period-total" aria-live="polite">0 ₸</strong><button id="delete-expense" type="button" disabled aria-describedby="delete-hint">Удалить</button></div>
@@ -197,18 +197,18 @@
             <div class="form-grid">
               <div class="field"><label for="article-name">Название</label><input id="article-name" type="text" required aria-describedby="article-name-error" placeholder="Например, Развлечения"><p id="article-name-error" class="error" hidden></p></div>
               <div class="field"><label for="article-amount">Лимит, ₸</label><input id="article-amount" type="text" inputmode="numeric" required aria-describedby="article-amount-error" placeholder="Например, 20 000"><p id="article-amount-error" class="error" hidden></p></div>
-              <div class="field"><label for="article-period">Период</label><select id="article-period" required aria-describedby="article-period-error"><option value="month">Месяц</option><option value="week">Неделя</option></select><p id="article-period-error" class="error" hidden></p></div>
+              <div class="field"><label for="article-period">Период</label><select id="article-period" required aria-describedby="article-period-error"><option value="" hidden>Выберите период</option><option value="month" selected>Месяц</option><option value="week">Неделя</option></select><p id="article-period-error" class="error" hidden></p></div>
             </div>
             <div class="form-footer"><button id="save-article" type="submit" class="primary">Сохранить</button><button id="cancel-article" type="button">Отмена</button></div>
           </form>
           <section id="article-action" class="budget-summary" aria-labelledby="article-action-heading" hidden>
-            <h3 id="article-action-heading"></h3>
+            <h3 id="article-action-heading">Подтверждение действия со статьёй</h3>
             <p id="article-action-description" class="budget-note"></p>
             <p id="article-action-state" class="error" role="alert" hidden></p>
             <div class="budget-controls"><button id="cancel-article-action" type="button">Отмена</button><button id="confirm-article-action" type="button"></button></div>
           </section>
           <p id="article-status" class="budget-status" role="status"></p>
-          <div class="budget-summary" aria-label="Итоги бюджета месяца">
+          <div class="budget-summary" role="group" aria-label="Итоги бюджета месяца">
             <dl class="budget-totals">
               <div><dt>Общий бюджет</dt><dd id="budget-total">Не задан</dd></div>
               <div><dt>Потрачено за месяц</dt><dd id="budget-spent">0 ₸</dd></div>
@@ -390,7 +390,7 @@
           <fieldset>
             <legend>Период</legend>
             <div class="period-dates"><div class="field"><label for="income-period-start">С</label><input id="income-period-start" type="date" aria-describedby="income-period-display income-period-error"></div><div class="field"><label for="income-period-end">По</label><input id="income-period-end" type="date" aria-describedby="income-period-display income-period-error"></div></div>
-            <div class="shortcuts" aria-label="Период доходов"><button type="button" data-income-period="1" aria-pressed="false">Сутки</button><button type="button" data-income-period="7" aria-pressed="false">7 дней</button><button type="button" data-income-period="14" aria-pressed="false">14 дней</button><button type="button" data-income-period="month" aria-pressed="false">Месяц</button><button type="button" data-income-period="all" aria-pressed="true">Все</button></div>
+            <div class="shortcuts" role="group" aria-label="Период доходов"><button type="button" data-income-period="1" aria-pressed="false">Сутки</button><button type="button" data-income-period="7" aria-pressed="false">7 дней</button><button type="button" data-income-period="14" aria-pressed="false">14 дней</button><button type="button" data-income-period="month" aria-pressed="false">Месяц</button><button type="button" data-income-period="all" aria-pressed="true">Все</button></div>
             <p id="income-period-display" class="budget-note">Все даты</p>
             <p id="income-period-error" class="error" role="alert" hidden></p>
           </fieldset>
