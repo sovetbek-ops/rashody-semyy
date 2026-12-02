@@ -2138,21 +2138,21 @@
     const fragment = document.createDocumentFragment();
     recent.forEach((item) => {
       const row = document.createElement("li");
-      row.className = "recent-expense";
+      row.className = "recent-expense grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] gap-x-6 gap-y-2 border-t border-outline-variant py-4 max-[760px]:grid-cols-1 [&>*]:min-w-0 [&>*]:wrap-anywhere md3-overview";
       const category = document.createElement("strong");
-      category.className = "recent-category";
+      category.className = "recent-category text-body font-bold md3-overview";
       category.textContent = categoryName(item.category);
       const amount = document.createElement("strong");
-      amount.className = "recent-amount";
+      amount.className = "recent-amount max-w-[300px] text-right text-body font-bold max-[760px]:max-w-full max-[760px]:text-left md3-overview";
       amount.textContent = money(item.amount);
       const date = document.createElement("time");
-      date.className = "recent-date";
+      date.className = "recent-date col-span-full text-body-small text-on-surface-variant md3-overview";
       date.dateTime = item.date;
       date.textContent = displayDate(item.date);
       row.append(category, amount, date);
       if (item.comment) {
         const comment = document.createElement("p");
-        comment.className = "recent-comment";
+        comment.className = "recent-comment col-span-full mt-2 mb-0 whitespace-pre-wrap text-body-small text-on-surface-variant md3-overview";
         comment.textContent = item.comment;
         row.append(comment);
       }
@@ -2163,7 +2163,7 @@
 
   function categoryChartColor(id) {
     // Цвет зависит от постоянного id, а не от места статьи в списке.
-    const colors = ["--chart-pink", "--chart-purple", "--chart-blue", "--chart-amber"];
+    const colors = ["--color-chart-pink", "--color-chart-purple", "--color-chart-blue", "--color-chart-amber"];
     let hash = 0;
     for (let index = 0; index < id.length; index += 1) hash = (hash * 31 + id.charCodeAt(index)) >>> 0;
     return `var(${colors[hash % colors.length]})`;
@@ -2214,23 +2214,26 @@
       const date = `${month}-${String(day).padStart(2, "0")}`;
       if (storageReadable) {
         const column = document.createElement("div");
-        column.className = date === today ? "day-column is-today" : "day-column";
+        column.className = date === today ? "day-column is-today min-w-0 grid grid-rows-[minmax(0,1fr)_24px] rounded-t-xs [&.is-today]:bg-primary-container [&.is-today]:ring-1 [&.is-today]:ring-inset [&.is-today]:ring-primary [&.is-today_.day-label]:text-on-primary-container [&.is-today_.day-label]:font-bold md3-overview" : "day-column min-w-0 grid grid-rows-[minmax(0,1fr)_24px] rounded-t-xs [&.is-today]:bg-primary-container [&.is-today]:ring-1 [&.is-today]:ring-inset [&.is-today]:ring-primary [&.is-today_.day-label]:text-on-primary-container [&.is-today_.day-label]:font-bold md3-overview";
         const bar = document.createElement("div");
-        bar.className = "day-bar";
+        bar.className = "day-bar row-start-1 self-end rounded-t-xs bg-linear-to-t from-chart-purple to-chart-pink md3-overview";
         bar.style.height = `${maximum ? Number(amount * 10000n / maximum) / 100 : 0}%`;
         const label = document.createElement("span");
-        label.className = "day-label";
+        label.className = "day-label row-start-2 pt-2 text-center text-nav-state text-on-surface-variant tabular-nums md3-overview";
         label.textContent = day === 1 || day === daysInMonth || (day % 5 === 0 && day <= daysInMonth - 3) ? String(day) : "";
         column.append(bar, label);
         chart.append(column);
       }
       const row = document.createElement("div");
+      row.className = "md3-overview grid grid-cols-2 gap-2 border-t border-outline-variant py-4 [&>*]:min-w-0 [&>*]:wrap-anywhere";
       const name = document.createElement("dt");
+      name.className = "md3-overview text-body-small";
       const time = document.createElement("time");
       time.dateTime = date;
       time.textContent = displayDate(date);
       name.append(time);
       const value = document.createElement("dd");
+      value.className = "md3-overview m-0 text-right text-body-small font-semibold";
       value.textContent = storageReadable ? money(amount) : "—";
       row.append(name, value);
       dates.append(row);
@@ -2249,6 +2252,7 @@
     categories.forEach((category) => {
       const row = document.createElement("div");
       const color = categoryChartColor(category);
+      row.className = "md3-overview min-w-0 border-t border-outline-variant py-4 [&_dt]:flex [&_dt]:items-center [&_dt]:gap-2 [&_dt]:text-body-small [&_dt]:wrap-anywhere [&_dt]:before:content-[''] [&_dt]:before:size-2 [&_dt]:before:shrink-0 [&_dt]:before:rounded-full [&_dt]:before:bg-(--category-color) [&_dd]:mt-2 [&_dd]:mb-0 [&_dd]:ml-0 [&_dd]:text-title-small [&_dd]:font-semibold [&_dd]:wrap-anywhere";
       row.style.setProperty("--category-color", color);
       const name = document.createElement("dt");
       name.textContent = categoryName(category);
@@ -2272,11 +2276,11 @@
       const sum = document.createElement("span");
       sum.textContent = storageReadable ? money(amount) : "—";
       const track = document.createElement("span");
-      track.className = "category-share-track";
+      track.className = "category-share-track mt-2 block h-2 overflow-hidden rounded-sm bg-outline-variant md3-overview";
       track.setAttribute("aria-hidden", "true");
       track.hidden = !storageReadable;
       const fill = document.createElement("span");
-      fill.className = "category-share-fill";
+      fill.className = "category-share-fill block h-full rounded-[inherit] bg-(--category-color) md3-overview";
       fill.style.width = `${spentTotal ? Number(amount * 10000n / spentTotal) / 100 : 0}%`;
       track.append(fill);
       value.append(sum, track);
@@ -2292,7 +2296,7 @@
     byId("expenses-month-total").textContent = byId("month-total").textContent;
     byId("overview-budget-total").textContent = !budgetsReadable ? "—" : limitCount ? money(budgetTotal) : "Не задан";
     byId("overview-remaining").textContent = remainingTotal === null ? "—" : remainingTotal < 0n ? `−${money(-remainingTotal)}` : money(remainingTotal);
-    byId("overview-remaining").className = remainingTotal !== null && remainingTotal < 0n ? "is-over-budget" : "";
+    byId("overview-remaining").classList.toggle("is-over-budget", remainingTotal !== null && remainingTotal < 0n);
     byId("overview-expense-count").textContent = storageReadable ? String(expenses.filter((item) => item.date.startsWith(`${month}-`)).length) : "—";
     byId("overview-limit-count").textContent = `Лимиты: ${budgetsReadable ? limitCount : "—"} из ${daily.articles.filter((article) => !article.archived).length}`;
     byId("overview-budget-note").textContent = !budgetsReadable ? "Лимиты недоступны. Бюджет и остатки пока неизвестны." : !limitCount
@@ -2306,8 +2310,9 @@
     categories.forEach((category, index) => {
       if (daily.articles[index].archived) return;
       const row = document.createElement("section");
-      row.className = "overview-budget-category";
+      row.className = "overview-budget-category min-w-0 border-t border-outline-variant pt-6 md3-overview";
       const heading = document.createElement("h3");
+      heading.className = "md3-overview md3-heading mt-0 mb-4 text-body font-semibold wrap-anywhere";
       heading.id = `overview-category-${index}`;
       heading.textContent = categoryName(category);
       row.setAttribute("aria-labelledby", heading.id);
@@ -2316,10 +2321,10 @@
       const spent = stats.spent;
       const remaining = budgetsReadable ? stats.remaining : null;
       const period = document.createElement("p");
-      period.className = "budget-note";
+      period.className = "budget-note mt-2 mb-4 text-body-small text-on-surface-variant md3-overview";
       period.textContent = stats.label;
       const details = document.createElement("dl");
-      details.className = "overview-category-values";
+      details.className = "overview-category-values m-0 grid grid-cols-3 gap-4 max-[760px]:grid-cols-1 [&>div]:min-w-0 [&_dt]:text-label [&_dt]:text-on-surface-variant [&_dd]:mt-2 [&_dd]:mb-0 [&_dd]:ml-0 [&_dd]:font-semibold [&_*]:wrap-anywhere md3-overview";
       const values = [
         ["Потрачено", budgetMoney(spent)],
         ["Лимит", !budgetsReadable ? "—" : limit === null ? "Не задан" : money(limit)],
@@ -2335,17 +2340,17 @@
         details.append(pair);
       });
       const track = document.createElement("div");
-      track.className = "budget-track";
+      track.className = "budget-track mt-4 h-2 overflow-hidden rounded-sm bg-outline-variant md3-overview";
       track.setAttribute("aria-hidden", "true");
       track.hidden = !storageReadable || limit === null;
       const fill = document.createElement("div");
-      fill.className = remaining !== null && remaining < 0n ? "budget-fill is-over-budget" : "budget-fill";
+      fill.className = remaining !== null && remaining < 0n ? "budget-fill is-over-budget h-full rounded-[inherit] bg-primary [&.is-over-budget]:bg-error md3-overview" : "budget-fill h-full rounded-[inherit] bg-primary [&.is-over-budget]:bg-error md3-overview";
       // Divide as integers first: only the bounded display percentage becomes a Number.
       const ratio = limit !== null && spent !== null ? spent * 10000n / limit : 0n;
       fill.style.width = `${Number(ratio > 10000n ? 10000n : ratio) / 100}%`;
       track.append(fill);
       const categoryWarning = document.createElement("p");
-      categoryWarning.className = "overview-category-warning";
+      categoryWarning.className = "overview-category-warning mt-4 mb-0 text-body-small font-semibold text-error wrap-anywhere md3-overview";
       categoryWarning.textContent = remaining !== null && remaining < 0n ? `Перерасход: ${money(-remaining)}` : "";
       categoryWarning.hidden = !categoryWarning.textContent;
       row.append(heading, period, details, track, categoryWarning);
