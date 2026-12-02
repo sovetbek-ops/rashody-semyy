@@ -46,6 +46,8 @@
       --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
       --text-metric: clamp(24px, 2.2vw, 32px);
       --text-metric--line-height: 1.25;
+      --text-family-free: clamp(30px, 3vw, 40px);
+      --text-family-free--line-height: 1.25;
       --text-family: clamp(24px, 2.4vw, 30px);
       --text-family--line-height: 1.25;
       --text-daily: clamp(24px, 2.2vw, 28px);
@@ -119,8 +121,8 @@
       --color-contact: #71dfa0;
     }
   </style>
-  <link rel="stylesheet" href="styles.css?v=32a03ef68619">
-  <script src="script.js?v=cd35715cbe02" defer></script>
+  <link rel="stylesheet" href="styles.css?v=fcf615bc724d">
+  <script src="script.js?v=f70abee91565" defer></script>
 </head>
 <body class="m-0">
   <a class="skip-link md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary absolute top-2 left-2 z-2 -translate-y-[160%] rounded-sm bg-surface px-4 py-4 text-primary focus:translate-y-0" href="#main-content">К содержимому</a>
@@ -280,65 +282,65 @@
       <ul id="expense-list" aria-label="Траты" class="md3-expenses mt-4 mb-0 list-none p-0"></ul>
     </section>
       </section>
-      <section id="view-budget" aria-label="Бюджет" hidden>
-        <section class="card family-money" aria-labelledby="budget-family-heading">
-          <h2 id="budget-family-heading">Деньги семьи</h2>
-          <p class="budget-note">Доходы и траты — за месяц. Резерв — все неоплаченные платежи. Накопления — положительные остатки целей за всё время.</p>
-          <dl class="family-summary" aria-label="Итоги денег семьи">
-            <div><dt>Доходы месяца</dt><dd id="budget-family-income">0 ₸</dd></div>
-            <div><dt>Распределено и потрачено</dt><dd id="budget-family-allocated">0 ₸</dd></div>
-            <div class="family-free"><dt>Свободный остаток</dt><dd id="budget-family-available" aria-live="polite" aria-atomic="true">0 ₸</dd></div>
+      <section id="view-budget" aria-label="Бюджет" hidden class="md3-budget">
+        <section class="card family-money md3-budget min-w-0 mb-6 rounded-lg border border-outline-variant bg-surface-container p-8 shadow-level-1 max-[760px]:p-6 group/family" aria-labelledby="budget-family-heading">
+          <h2 id="budget-family-heading" class="md3-budget md3-heading min-w-0 wrap-anywhere font-semibold m-0 text-title tracking-[-.02em]">Деньги семьи</h2>
+          <p class="budget-note md3-budget mt-2 mb-4 min-w-0 text-body-small text-on-surface-variant wrap-anywhere">Доходы и траты — за месяц. Резерв — все неоплаченные платежи. Накопления — положительные остатки целей за всё время.</p>
+          <dl class="family-summary md3-budget my-6 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.25fr)] gap-4 max-[1000px]:grid-cols-2 max-[760px]:grid-cols-1" aria-label="Итоги денег семьи">
+            <div class="md3-budget flex min-w-0 flex-col justify-center gap-2 rounded-lg border p-6 max-[760px]:p-4 border-outline-variant bg-surface-container-high"><dt class="md3-budget min-w-0 wrap-anywhere text-body-small font-semibold text-on-surface-variant">Доходы месяца</dt><dd id="budget-family-income" class="md3-budget min-w-0 wrap-anywhere m-0 tabular-nums font-bold tracking-[-.025em] text-family">0 ₸</dd></div>
+            <div class="md3-budget flex min-w-0 flex-col justify-center gap-2 rounded-lg border p-6 max-[760px]:p-4 border-outline-variant bg-surface-container-high"><dt class="md3-budget min-w-0 wrap-anywhere text-body-small font-semibold text-on-surface-variant">Распределено и потрачено</dt><dd id="budget-family-allocated" class="md3-budget min-w-0 wrap-anywhere m-0 tabular-nums font-bold tracking-[-.025em] text-family">0 ₸</dd></div>
+            <div class="family-free md3-budget border-primary bg-primary text-on-primary max-[1000px]:col-span-full max-[760px]:col-span-1 group-has-[.budget-warning:not([hidden])]/family:border-error group-has-[.budget-warning:not([hidden])]/family:bg-error-container group-has-[.budget-warning:not([hidden])]/family:text-on-error-container flex min-w-0 flex-col justify-center gap-2 rounded-lg border p-6 max-[760px]:p-4"><dt class="md3-budget min-w-0 wrap-anywhere text-body-small font-semibold text-inherit">Свободный остаток</dt><dd id="budget-family-available" aria-live="polite" aria-atomic="true" class="md3-budget min-w-0 wrap-anywhere m-0 tabular-nums font-bold tracking-[-.025em] text-family-free">0 ₸</dd></div>
           </dl>
-          <h3 id="budget-family-breakdown-heading" class="family-details-title">Из чего складывается распределение</h3>
-          <dl class="family-breakdown" aria-labelledby="budget-family-breakdown-heading">
-            <div><dt>Обычные траты</dt><dd id="budget-family-expenses">0 ₸</dd></div>
-            <div><dt>Осталось в повседневном плане</dt><dd id="budget-family-unspent">0 ₸</dd></div>
-            <div><dt>Оплачено обязательных</dt><dd id="budget-family-paid">0 ₸</dd></div>
-            <div><dt>Резерв обязательств</dt><dd id="budget-family-reserved">0 ₸</dd></div>
-            <div><dt>В накоплениях</dt><dd id="budget-family-saved">0 ₸</dd></div>
+          <h3 id="budget-family-breakdown-heading" class="family-details-title md3-budget mt-6 mb-0 text-body font-semibold md3-heading min-w-0 wrap-anywhere">Из чего складывается распределение</h3>
+          <dl class="family-breakdown md3-budget mt-2 mb-0 grid grid-cols-3 gap-x-6 max-[1000px]:grid-cols-2 max-[760px]:grid-cols-1 [&>div]:min-w-0 [&>div]:border-t [&>div]:border-outline-variant [&>div]:py-4" aria-labelledby="budget-family-breakdown-heading">
+            <div class="md3-budget"><dt class="md3-budget min-w-0 wrap-anywhere text-body-small text-on-surface-variant">Обычные траты</dt><dd id="budget-family-expenses" class="md3-budget min-w-0 wrap-anywhere m-0 tabular-nums mt-2 text-title font-semibold">0 ₸</dd></div>
+            <div class="md3-budget"><dt class="md3-budget min-w-0 wrap-anywhere text-body-small text-on-surface-variant">Осталось в повседневном плане</dt><dd id="budget-family-unspent" class="md3-budget min-w-0 wrap-anywhere m-0 tabular-nums mt-2 text-title font-semibold">0 ₸</dd></div>
+            <div class="md3-budget"><dt class="md3-budget min-w-0 wrap-anywhere text-body-small text-on-surface-variant">Оплачено обязательных</dt><dd id="budget-family-paid" class="md3-budget min-w-0 wrap-anywhere m-0 tabular-nums mt-2 text-title font-semibold">0 ₸</dd></div>
+            <div class="md3-budget"><dt class="md3-budget min-w-0 wrap-anywhere text-body-small text-on-surface-variant">Резерв обязательств</dt><dd id="budget-family-reserved" class="md3-budget min-w-0 wrap-anywhere m-0 tabular-nums mt-2 text-title font-semibold">0 ₸</dd></div>
+            <div class="md3-budget"><dt class="md3-budget min-w-0 wrap-anywhere text-body-small text-on-surface-variant">В накоплениях</dt><dd id="budget-family-saved" class="md3-budget min-w-0 wrap-anywhere m-0 tabular-nums mt-2 text-title font-semibold">0 ₸</dd></div>
           </dl>
-          <p id="budget-family-warning" class="budget-warning" role="status" hidden></p>
+          <p id="budget-family-warning" class="budget-warning md3-budget my-4 min-w-0 rounded-md border border-error bg-error-container p-4 text-body-small font-semibold text-on-error-container wrap-anywhere" role="status" hidden></p>
         </section>
-        <section class="card" aria-labelledby="budget-heading">
-          <h2 id="budget-heading">Бюджет по лимитам</h2>
-          <p id="budget-month" class="budget-note"></p>
-          <p class="budget-note">Лимиты повторяются каждый месяц или неделю с понедельника. Остатки не переносятся.</p>
-          <p class="budget-note">План делится поровну в целых тенге; остаток деления добавляется первым дням периода. Траты не меняют план следующих дней. Общий бюджет — план всего месяца, включая части недель.</p>
-          <button id="create-article" type="button" class="primary" data-create-article aria-controls="article-editor" aria-expanded="false">Создать статью</button>
-          <form id="article-editor" novalidate hidden aria-labelledby="article-form-heading">
-            <h3 id="article-form-heading">Новая статья</h3>
-            <p id="article-edit-note" class="budget-note" hidden>Изменение суммы или периода пересчитает весь текущий период и план месяца. Прежние траты будут учтены в новых границах. Суммы и даты трат сохранятся. История прежних лимитов не ведётся.</p>
-            <p id="article-edit-state" class="error" role="alert" hidden></p>
-            <div class="form-grid">
-              <div class="field"><label for="article-name">Название</label><input id="article-name" type="text" required aria-describedby="article-name-error" placeholder="Например, Развлечения"><p id="article-name-error" class="error" hidden></p></div>
-              <div class="field"><label for="article-amount">Лимит, ₸</label><input id="article-amount" type="text" inputmode="numeric" required aria-describedby="article-amount-error" placeholder="Например, 20 000"><p id="article-amount-error" class="error" hidden></p></div>
-              <div class="field"><label for="article-period">Период</label><select id="article-period" required aria-describedby="article-period-error"><option value="" hidden>Выберите период</option><option value="month" selected>Месяц</option><option value="week">Неделя</option></select><p id="article-period-error" class="error" hidden></p></div>
+        <section class="card md3-budget min-w-0 mb-6 rounded-lg border border-outline-variant bg-surface-container p-8 shadow-level-1 max-[760px]:p-6" aria-labelledby="budget-heading">
+          <h2 id="budget-heading" class="md3-budget md3-heading min-w-0 wrap-anywhere font-semibold m-0 text-title tracking-[-.02em]">Бюджет по лимитам</h2>
+          <p id="budget-month" class="budget-note md3-budget mt-2 mb-4 min-w-0 text-body-small text-on-surface-variant wrap-anywhere"></p>
+          <p class="budget-note md3-budget mt-2 mb-4 min-w-0 text-body-small text-on-surface-variant wrap-anywhere">Лимиты повторяются каждый месяц или неделю с понедельника. Остатки не переносятся.</p>
+          <p class="budget-note md3-budget mt-2 mb-4 min-w-0 text-body-small text-on-surface-variant wrap-anywhere">План делится поровну в целых тенге; остаток деления добавляется первым дням периода. Траты не меняют план следующих дней. Общий бюджет — план всего месяца, включая части недель.</p>
+          <button id="create-article" type="button" class="primary md3-budget md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant border-primary bg-primary text-on-primary enabled:hover:bg-on-primary-container enabled:hover:text-primary-container" data-create-article aria-controls="article-editor" aria-expanded="false">Создать статью</button>
+          <form id="article-editor" novalidate hidden aria-labelledby="article-form-heading" class="md3-budget mt-6 rounded-lg border border-primary bg-surface-container-high p-6 max-[760px]:p-4">
+            <h3 id="article-form-heading" class="md3-budget md3-heading min-w-0 wrap-anywhere font-semibold mt-0 mb-2 text-title-small">Новая статья</h3>
+            <p id="article-edit-note" class="budget-note md3-budget mt-2 mb-4 min-w-0 text-body-small text-on-surface-variant wrap-anywhere" hidden>Изменение суммы или периода пересчитает весь текущий период и план месяца. Прежние траты будут учтены в новых границах. Суммы и даты трат сохранятся. История прежних лимитов не ведётся.</p>
+            <p id="article-edit-state" class="error md3-budget md3-message mt-2 mb-0 rounded-sm border-s-4 border-error bg-error-container p-4 text-body-small text-on-error-container wrap-anywhere empty:hidden min-w-0" role="alert" hidden></p>
+            <div class="form-grid md3-budget mt-6 grid grid-cols-2 gap-6 max-[760px]:grid-cols-1">
+              <div class="field md3-budget min-w-0"><label for="article-name" class="md3-budget mb-2 block text-body-small font-semibold">Название</label><input id="article-name" type="text" required aria-describedby="article-name-error" placeholder="Например, Развлечения" class="md3-budget md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary block min-h-12 w-full min-w-0 max-w-full rounded-md border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant placeholder:opacity-100 enabled:hover:border-primary enabled:aria-invalid:hover:border-error disabled:cursor-not-allowed disabled:bg-surface-container-high disabled:text-on-surface-variant aria-invalid:border-2 aria-invalid:border-error"><p id="article-name-error" class="error md3-budget md3-message mt-2 mb-0 rounded-sm border-s-4 border-error bg-error-container p-4 text-body-small text-on-error-container wrap-anywhere empty:hidden min-w-0" hidden></p></div>
+              <div class="field md3-budget min-w-0"><label for="article-amount" class="md3-budget mb-2 block text-body-small font-semibold">Лимит, ₸</label><input id="article-amount" type="text" inputmode="numeric" required aria-describedby="article-amount-error" placeholder="Например, 20 000" class="md3-budget md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary block min-h-12 w-full min-w-0 max-w-full rounded-md border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant placeholder:opacity-100 enabled:hover:border-primary enabled:aria-invalid:hover:border-error disabled:cursor-not-allowed disabled:bg-surface-container-high disabled:text-on-surface-variant aria-invalid:border-2 aria-invalid:border-error"><p id="article-amount-error" class="error md3-budget md3-message mt-2 mb-0 rounded-sm border-s-4 border-error bg-error-container p-4 text-body-small text-on-error-container wrap-anywhere empty:hidden min-w-0" hidden></p></div>
+              <div class="field md3-budget min-w-0"><label for="article-period" class="md3-budget mb-2 block text-body-small font-semibold">Период</label><select id="article-period" required aria-describedby="article-period-error" class="md3-budget md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary block min-h-12 w-full min-w-0 max-w-full rounded-md border border-outline bg-surface px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant placeholder:opacity-100 enabled:hover:border-primary enabled:aria-invalid:hover:border-error disabled:cursor-not-allowed disabled:bg-surface-container-high disabled:text-on-surface-variant aria-invalid:border-2 aria-invalid:border-error"><option value="" hidden class="md3-budget">Выберите период</option><option value="month" selected class="md3-budget">Месяц</option><option value="week" class="md3-budget">Неделя</option></select><p id="article-period-error" class="error md3-budget md3-message mt-2 mb-0 rounded-sm border-s-4 border-error bg-error-container p-4 text-body-small text-on-error-container wrap-anywhere empty:hidden min-w-0" hidden></p></div>
             </div>
-            <div class="form-footer"><button id="save-article" type="submit" class="primary">Сохранить</button><button id="cancel-article" type="button">Отмена</button></div>
+            <div class="form-footer md3-budget mt-6 flex flex-wrap items-center gap-4 [&>*]:min-w-0 [&>*]:wrap-anywhere max-[760px]:[&>button]:w-full"><button id="save-article" type="submit" class="primary md3-budget md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant border-primary bg-primary text-on-primary enabled:hover:bg-on-primary-container enabled:hover:text-primary-container">Сохранить</button><button id="cancel-article" type="button" class="md3-budget md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant border-outline bg-surface text-on-surface enabled:hover:bg-surface-container-high enabled:hover:border-primary">Отмена</button></div>
           </form>
-          <section id="article-action" class="budget-summary" aria-labelledby="article-action-heading" hidden>
-            <h3 id="article-action-heading">Подтверждение действия со статьёй</h3>
-            <p id="article-action-description" class="budget-note"></p>
-            <p id="article-action-state" class="error" role="alert" hidden></p>
-            <div class="budget-controls"><button id="cancel-article-action" type="button">Отмена</button><button id="confirm-article-action" type="button"></button></div>
+          <section id="article-action" class="budget-summary md3-budget my-6 rounded-lg border border-primary bg-primary-container p-6" aria-labelledby="article-action-heading" hidden>
+            <h3 id="article-action-heading" class="md3-budget md3-heading min-w-0 wrap-anywhere font-semibold mt-0 mb-2 text-title-small">Подтверждение действия со статьёй</h3>
+            <p id="article-action-description" class="budget-note md3-budget mt-2 mb-4 min-w-0 text-body-small text-on-surface-variant wrap-anywhere"></p>
+            <p id="article-action-state" class="error md3-budget md3-message mt-2 mb-0 rounded-sm border-s-4 border-error bg-error-container p-4 text-body-small text-on-error-container wrap-anywhere empty:hidden min-w-0" role="alert" hidden></p>
+            <div class="budget-controls md3-budget mt-4 flex flex-wrap items-end gap-4 max-[760px]:[&>button]:w-full"><button id="cancel-article-action" type="button" class="md3-budget md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant border-outline bg-surface text-on-surface enabled:hover:bg-surface-container-high enabled:hover:border-primary">Отмена</button><button id="confirm-article-action" type="button" class="md3-budget [&.is-delete]:border-error [&.is-delete]:bg-error-container [&.is-delete]:text-on-error-container [&.is-delete:enabled:hover]:bg-error [&.is-delete:enabled:hover]:text-on-error md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant border-primary bg-primary text-on-primary enabled:hover:bg-on-primary-container enabled:hover:text-primary-container"></button></div>
           </section>
-          <p id="article-status" class="budget-status" role="status"></p>
-          <div class="budget-summary" role="group" aria-label="Итоги бюджета месяца">
-            <dl class="budget-totals">
-              <div><dt>Общий бюджет</dt><dd id="budget-total">Не задан</dd></div>
-              <div><dt>Потрачено за месяц</dt><dd id="budget-spent">0 ₸</dd></div>
-              <div><dt>Остаток по лимитам</dt><dd id="budget-remaining">—</dd></div>
+          <p id="article-status" class="budget-status md3-budget mt-2 mb-0 rounded-md border border-primary bg-primary-container p-4 text-body-small text-on-primary-container wrap-anywhere empty:hidden min-w-0" role="status"></p>
+          <div class="budget-summary md3-budget my-6 rounded-lg border border-primary bg-primary-container p-6" role="group" aria-label="Итоги бюджета месяца">
+            <dl class="budget-totals md3-budget mt-0 mb-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-4 [&>div]:min-w-0 [&_dt]:text-body-small [&_dd]:mt-2 [&_dd]:mb-0 [&_dd]:ml-0 [&_dd]:text-metric [&_dd]:font-bold">
+              <div class="md3-budget"><dt class="md3-budget min-w-0 wrap-anywhere">Общий бюджет</dt><dd id="budget-total" class="md3-budget min-w-0 wrap-anywhere m-0 tabular-nums">Не задан</dd></div>
+              <div class="md3-budget"><dt class="md3-budget min-w-0 wrap-anywhere">Потрачено за месяц</dt><dd id="budget-spent" class="md3-budget min-w-0 wrap-anywhere m-0 tabular-nums">0 ₸</dd></div>
+              <div class="md3-budget"><dt class="md3-budget min-w-0 wrap-anywhere">Остаток по лимитам</dt><dd id="budget-remaining" class="md3-budget min-w-0 wrap-anywhere m-0 tabular-nums">—</dd></div>
             </dl>
-            <p id="budget-limit-count" class="budget-note">Лимиты заданы: 0 из 0</p>
-            <p class="budget-note">В расходах учтены все статьи, включая архивные и статьи без лимита.</p>
-            <p id="budget-warning" class="budget-warning" role="status" hidden></p>
+            <p id="budget-limit-count" class="budget-note md3-budget mt-2 mb-4 min-w-0 text-body-small text-on-surface-variant wrap-anywhere">Лимиты заданы: 0 из 0</p>
+            <p class="budget-note md3-budget mt-2 mb-4 min-w-0 text-body-small text-on-surface-variant wrap-anywhere">В расходах учтены все статьи, включая архивные и статьи без лимита.</p>
+            <p id="budget-warning" class="budget-warning md3-budget my-4 min-w-0 rounded-md border border-error bg-error-container p-4 text-body-small font-semibold text-on-error-container wrap-anywhere" role="status" hidden></p>
           </div>
-          <p id="budget-empty" class="budget-note">Активных статей пока нет. Создайте статью или восстановите её из архива.</p>
-          <div id="budget-categories"></div>
-          <section id="article-archive" aria-labelledby="article-archive-heading" hidden>
-            <h3 id="article-archive-heading">Архив</h3>
-            <p class="budget-note">Эти статьи исключены из плана. Их траты остаются в истории и итогах.</p>
-            <div id="archived-articles"></div>
+          <p id="budget-empty" class="budget-note md3-budget mt-2 mb-4 min-w-0 text-body-small text-on-surface-variant wrap-anywhere">Активных статей пока нет. Создайте статью или восстановите её из архива.</p>
+          <div id="budget-categories" class="md3-budget"></div>
+          <section id="article-archive" aria-labelledby="article-archive-heading" hidden class="md3-budget">
+            <h3 id="article-archive-heading" class="md3-budget md3-heading min-w-0 wrap-anywhere font-semibold mt-0 mb-2 text-title-small">Архив</h3>
+            <p class="budget-note md3-budget mt-2 mb-4 min-w-0 text-body-small text-on-surface-variant wrap-anywhere">Эти статьи исключены из плана. Их траты остаются в истории и итогах.</p>
+            <div id="archived-articles" class="md3-budget"></div>
           </section>
         </section>
       </section>

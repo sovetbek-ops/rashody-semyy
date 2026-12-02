@@ -1833,6 +1833,7 @@
     byId("article-action-description").textContent = type === "archive"
       ? "Статья исчезнет из выбора новых трат и текущего плана. Расходы сохранятся в истории и итогах, поэтому общий остаток может уменьшиться. Статью можно восстановить из архива."
       : "У статьи нет трат. После подтверждения восстановить удалённую статью нельзя.";
+    byId("confirm-article-action").classList.toggle("is-delete", type === "delete");
     byId("confirm-article-action").textContent = type === "archive" ? "В архив" : "Удалить";
     render();
     byId("cancel-article-action").focus();
@@ -2045,8 +2046,9 @@
       categories.forEach((category, index) => {
         const article = daily.articles[index];
         const row = document.createElement("section");
-        row.className = "budget-category";
+        row.className = "budget-category md3-budget mt-4 min-w-0 rounded-lg border border-outline-variant p-6 max-[760px]:p-4 " + (article.archived ? "border-dashed bg-surface" : "bg-surface-container-high");
         const heading = document.createElement("h3");
+        heading.className = "md3-budget md3-heading mt-0 mb-2 text-title-small font-semibold wrap-anywhere";
         heading.id = `budget-heading-${index}`;
         heading.textContent = categoryName(category);
         row.setAttribute("aria-labelledby", heading.id);
@@ -2054,13 +2056,19 @@
         [["period", "budget-note"], ["limit", "budget-limit"], ["spent", "budget-amount"], ["remaining", "budget-amount"], ["day-plan", "budget-amount"], ["week-plan", "budget-amount"], ["warning", "budget-warning"]].forEach(([key, className]) => {
           const text = document.createElement("p");
           text.id = `budget-${key}-${index}`;
-          text.className = className;
+          text.className = className + " md3-budget " + ({
+            "budget-note": "mt-2 mb-4 min-w-0 text-body-small text-on-surface-variant wrap-anywhere",
+            "budget-limit": "mt-0 mb-4 min-w-0 text-body font-semibold tabular-nums wrap-anywhere",
+            "budget-amount": "my-2 min-w-0 text-body tabular-nums wrap-anywhere",
+            "budget-warning": "my-4 min-w-0 rounded-md border border-error bg-error-container p-4 text-body-small font-semibold text-on-error-container wrap-anywhere"
+          })[className];
           row.append(text);
         });
         const controls = document.createElement("div");
-        controls.className = "budget-controls";
+        controls.className = "budget-controls md3-budget mt-4 flex flex-wrap items-end gap-4 max-[760px]:[&>button]:w-full";
         [["edit", "Изменить"], [article.archived ? "restore" : "archive", article.archived ? "Восстановить" : "В архив"], ["delete", "Удалить"]].forEach(([action, label]) => {
           const button = document.createElement("button");
+          button.className = "md3-budget md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant" + " " + (action === "delete" ? "border-error bg-error-container text-on-error-container enabled:hover:bg-error enabled:hover:text-on-error" : "border-outline bg-surface text-on-surface enabled:hover:bg-surface-container-high enabled:hover:border-primary");
           button.type = "button";
           button.id = `article-${action}-${category}`;
           button.textContent = label;
@@ -2071,7 +2079,7 @@
         });
         const hint = document.createElement("p");
         hint.id = `article-delete-hint-${category}`;
-        hint.className = "budget-note";
+        hint.className = "budget-note md3-budget mt-2 mb-4 min-w-0 text-body-small text-on-surface-variant wrap-anywhere";
         row.append(controls, hint);
         (article.archived ? archive : fragment).append(row);
       });
