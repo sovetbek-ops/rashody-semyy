@@ -1041,20 +1041,21 @@
       const tenths = balance <= 0n ? 0n : balance >= target ? 1000n : balance * 1000n / target;
       const percent = `${tenths / 10n}${tenths % 10n ? `,${tenths % 10n}` : ""}%`;
       const card = document.createElement("article");
-      card.className = "card goal-card";
+      card.className = "card goal-card md3-savings min-w-0 mb-6 rounded-lg border border-outline-variant bg-surface-container p-8 shadow-level-1 max-[760px]:p-6";
       const heading = document.createElement("h3");
+      heading.className = "md3-savings md3-heading m-0 min-w-0 text-title font-semibold wrap-anywhere";
       heading.id = `goal-${goal.id}`;
       heading.textContent = goal.name;
       card.setAttribute("aria-labelledby", heading.id);
       card.append(heading);
       if (goal.description) {
         const description = document.createElement("p");
-        description.className = "goal-description";
+        description.className = "goal-description md3-savings my-4 min-w-0 whitespace-pre-wrap text-body text-on-surface-variant wrap-anywhere";
         description.textContent = goal.description;
         card.append(description);
       }
       const values = document.createElement("dl");
-      values.className = "goal-values";
+      values.className = "goal-values md3-savings my-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-4 [&>div]:min-w-0 [&>div]:rounded-md [&>div]:border [&>div]:border-outline-variant [&>div]:bg-surface-container-high [&>div]:p-4 [&_dt]:min-w-0 [&_dt]:text-body-small [&_dt]:text-on-surface-variant [&_dt]:wrap-anywhere [&_dd]:mt-2 [&_dd]:mb-0 [&_dd]:ml-0 [&_dd]:min-w-0 [&_dd]:text-title [&_dd]:font-bold [&_dd]:tabular-nums [&_dd]:wrap-anywhere";
       [["Целевая сумма", target], ["Накоплено", balance], ["Осталось", remaining]].forEach(([label, amount]) => {
         const pair = document.createElement("div");
         const name = document.createElement("dt");
@@ -1065,39 +1066,40 @@
         values.append(pair);
       });
       const progress = document.createElement("p");
-      progress.className = "goal-progress";
+      progress.className = "goal-progress md3-savings mt-4 mb-0 min-w-0 text-body font-bold text-primary wrap-anywhere";
       progress.textContent = `Выполнено: ${percent}`;
       const track = document.createElement("div");
-      track.className = "budget-track";
+      track.className = "budget-track md3-savings mt-4 h-2 overflow-hidden rounded-sm bg-outline-variant";
       track.setAttribute("aria-hidden", "true");
       const fill = document.createElement("div");
-      fill.className = "budget-fill";
+      fill.className = "budget-fill md3-savings h-full rounded-[inherit] bg-linear-to-r from-chart-purple to-chart-pink";
       fill.style.width = `${Number(tenths) / 10}%`;
       track.append(fill);
       const deadline = document.createElement("p");
-      deadline.className = "goal-deadline";
+      deadline.className = "goal-deadline md3-savings mt-4 mb-0 min-w-0 text-body wrap-anywhere";
       deadline.append("Желаемая дата: ");
       const time = document.createElement("time");
       time.dateTime = goal.date;
       time.textContent = displayDate(goal.date);
       deadline.append(time);
       const status = document.createElement("p");
-      status.className = "goal-state";
+      status.className = "goal-state md3-savings mt-4 mb-0 inline-block max-w-full rounded-sm border border-primary bg-primary-container px-4 py-2 text-body-small font-semibold text-on-primary-container wrap-anywhere";
       status.textContent = balance >= target ? "Цель достигнута" : goal.date < today ? "Срок прошёл" : "Копим на цель";
       card.append(values, progress, track, deadline, status);
       if (balance > target) {
         const excess = document.createElement("p");
+        excess.className = "md3-savings my-4 min-w-0 text-body wrap-anywhere";
         excess.textContent = `Сверх цели: ${money(balance - target)}`;
         card.append(excess);
       }
       if (balance < 0n) {
         const negative = document.createElement("p");
-        negative.className = "goal-negative";
+        negative.className = "goal-negative md3-savings my-4 min-w-0 text-body text-error wrap-anywhere";
         negative.textContent = `Отрицательный остаток: ${money(-balance)}`;
         card.append(negative);
       }
       const actions = document.createElement("div");
-      actions.className = "goal-actions";
+      actions.className = "goal-actions md3-savings mt-6 flex flex-wrap gap-4 max-[760px]:[&>button]:w-full";
       [["deposit", "Пополнить"], ["withdraw", "Снять"], ["history", "История"], ["edit", "Изменить"], ["delete", "Удалить"]].forEach(([action, label]) => {
         const button = document.createElement("button");
         button.id = `${action}-${goal.id}`;
@@ -1107,7 +1109,7 @@
         button.setAttribute("aria-controls", action === "history" ? "goal-history" : `${action}-editor`);
         button.setAttribute("aria-label", `${label}: ${goal.name}`);
         button.disabled = savingsWritePending;
-        if (action === "delete") button.className = "danger";
+        button.className = "md3-savings md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant " + (action === "delete" ? "danger border-error bg-error-container text-on-error-container enabled:hover:bg-error enabled:hover:text-on-error" : "border-outline bg-surface text-on-surface enabled:hover:bg-surface-container-high enabled:hover:border-primary");
         button.addEventListener("click", () => {
           if (!savingsReadable || savingsWritePending) return;
           renderSavings(new Date());
@@ -1360,7 +1362,7 @@
       const rows = goal ? goal.operations.map((operation) => {
         balance += operation.type === "withdraw" ? -BigInt(operation.amount) : BigInt(operation.amount);
         const row = document.createElement("li");
-        row.className = "history-entry";
+        row.className = "history-entry md3-savings mt-4 rounded-lg border border-outline-variant bg-surface-container-high p-4 wrap-anywhere [&_p]:my-2 [&_time]:text-body-small [&_time]:text-on-surface-variant";
         const date = document.createElement("time");
         date.dateTime = operation.date;
         date.textContent = displayDate(operation.date);
@@ -1371,7 +1373,7 @@
         row.append(date, amount, remaining);
         if (operation.type === "withdraw" && operation.confirmedNegative === true) {
           const confirmation = document.createElement("p");
-          confirmation.className = "goal-negative";
+          confirmation.className = "goal-negative md3-savings my-4 min-w-0 text-body text-error wrap-anywhere";
           confirmation.textContent = "Снятие в минус подтверждено";
           row.append(confirmation);
         }
