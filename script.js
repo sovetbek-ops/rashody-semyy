@@ -424,60 +424,72 @@
     return JSON.stringify([payment, obligations.rules.find((rule) => rule.id === payment.ruleId)]);
   }
 
+  function obligationDeleteSnapshot(ruleId) {
+    return JSON.stringify([
+      obligations.rules.find((rule) => rule.id === ruleId),
+      obligations.payments.filter((payment) => payment.ruleId === ruleId)
+    ]);
+  }
+
   function renderObligationPayment(now = new Date()) {
     byId("obligation-payment-editor").hidden = !obligationPaymentAction;
     if (!obligationPaymentAction) return;
     const action = obligationPaymentAction;
     const payment = obligationsReadable ? obligations.payments.find((item) => item.id === action.id) : null;
-    if (obligationsReadable && (!payment || obligationPaymentSnapshot(payment) !== action.snapshot)) action.stale = true;
+    if (obligationsReadable && (!payment || (action.remove ? obligationDeleteSnapshot(action.ruleId) : obligationPaymentSnapshot(payment)) !== action.snapshot)) action.stale = true;
     byId("obligation-payment-state").textContent = !obligationsReadable ? "Не удалось прочитать платежи. Действие приостановлено." : action.stale ? "Платёж изменён или удалён. Закройте подтверждение и откройте платёж заново." : "";
     byId("confirm-obligation-payment").disabled = obligationWritePending || !obligationsReadable || action.stale;
     byId("cancel-obligation-payment").disabled = obligationWritePending;
-    byId("obligation-paid-date").disabled = obligationWritePending || action.cancel;
+    byId("obligation-paid-date").disabled = obligationWritePending || action.cancel || action.remove;
     byId("obligation-paid-date").max = localDate(now);
     const date = byId("obligation-paid-date").value;
     byId("obligation-paid-date-display").textContent = validDate(date) ? `Выбрано: ${displayDate(date)}` : "";
   }
 
-  function openObligationPayment(id) {
+  function openObligationPayment(id, remove = false) {
     if (obligationWritePending) return;
     loadObligations();
     const payment = obligationsReadable ? obligations.payments.find((item) => item.id === id) : null;
     if (!payment) { renderObligations(); return; }
     const rule = obligations.rules.find((item) => item.id === payment.ruleId);
     const cancel = payment.status === "paid";
-    obligationPaymentAction = { id, cancel, snapshot: obligationPaymentSnapshot(payment), stale: false };
-    byId("obligation-payment-heading").textContent = cancel ? "Отменить оплату?" : "Оплатить платёж?";
+    obligationPaymentAction = { id, ruleId: rule.id, cancel, remove, snapshot: remove ? obligationDeleteSnapshot(rule.id) : obligationPaymentSnapshot(payment), stale: false };
+    byId("obligation-payment-heading").textContent = remove ? "Удалить обязательство?" : cancel ? "Отменить оплату?" : "Оплатить платёж?";
     byId("obligation-payment-details").textContent = `${rule.name} — ${money(payment.amount)}. Срок: ${displayDate(payment.date)}.${cancel ? ` Оплачен: ${displayDate(payment.paidDate)}.` : ""}`;
     byId("obligation-payment-note").textContent = cancel ? "Сумма вернётся в резерв и будет исключена из обязательных оплат месяца фактической оплаты." : "Оплата учтётся в деньгах семьи. Повторно добавлять её в «Траты» не нужно.";
-    byId("obligation-paid-date-field").hidden = cancel;
+    if (remove) {
+      const payments = obligations.payments.filter((item) => item.ruleId === rule.id);
+      byId("obligation-payment-details").textContent = `${rule.name} · ${obligationFrequencies[rule.frequency]}. Платежей: ${payments.length}. Не оплачено: ${money(total(payments.filter((item) => item.status === "unpaid")))}. Оплачено: ${money(total(payments.filter((item) => item.status === "paid")))}.`;
+      byId("obligation-payment-note").textContent = "Будут удалены все платежи этого обязательства, включая оплаченные. Новые повторения создаваться не будут. Восстановить удалённое нельзя. Неоплаченные суммы уйдут из резерва, оплаченные — из обязательных расходов по датам оплаты. Это исправление учёта, а не возврат денег.";
+    }
+    byId("obligation-paid-date-field").hidden = cancel || remove;
     byId("obligation-paid-date").value = localDate();
     fieldError("obligation-paid-date", "");
-    byId("confirm-obligation-payment").textContent = cancel ? "Отменить оплату" : "Оплатить";
+    byId("confirm-obligation-payment").textContent = remove ? "Удалить" : cancel ? "Отменить оплату" : "Оплатить";
     byId("obligation-status").textContent = "";
     renderObligations();
     byId("cancel-obligation-payment").focus();
   }
 
-  function focusObligationPayment(id) {
-    if (!byId("view-obligations").hidden) (byId(`obligation-action-${id}`) || byId("obligation-list-heading")).focus();
+  function focusObligationPayment(id, remove = false) {
+    if (!byId("view-obligations").hidden) (byId(`obligation-${remove ? "delete" : "action"}-${id}`) || byId("obligation-list-heading")).focus();
   }
 
   byId("obligation-list-filter").addEventListener("change", () => renderObligations());
   byId("obligation-paid-date").addEventListener("input", () => renderObligationPayment());
   byId("cancel-obligation-payment").addEventListener("click", () => {
     if (obligationWritePending || !obligationPaymentAction) return;
-    const id = obligationPaymentAction.id;
+    const { id, remove } = obligationPaymentAction;
     obligationPaymentAction = null;
     renderObligations();
-    focusObligationPayment(id);
+    focusObligationPayment(id, remove);
   });
   byId("obligation-payment-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (obligationWritePending || !obligationPaymentAction || obligationPaymentAction.stale || !obligationsReadable) return;
     const action = obligationPaymentAction;
     const date = byId("obligation-paid-date").value;
-    fieldError("obligation-paid-date", !action.cancel && (!validDate(date) || date > localDate()) ? "Укажите существующую дату не позже сегодняшней." : "");
+    fieldError("obligation-paid-date", !action.remove && !action.cancel && (!validDate(date) || date > localDate()) ? "Укажите существующую дату не позже сегодняшней." : "");
     if (byId("obligation-paid-date").getAttribute("aria-invalid") === "true") { byId("obligation-paid-date").focus(); return; }
     obligationWritePending = true;
     renderObligations();
@@ -487,30 +499,40 @@
         loadObligations();
         renderObligationPayment();
         if (!obligationsReadable || action.stale) return;
-        if (!action.cancel && date > localDate()) {
+        if (!action.remove && !action.cancel && date > localDate()) {
           fieldError("obligation-paid-date", "Дата оплаты не должна быть в будущем.");
           return;
         }
         const updated = appendMissingObligationPayments(obligations);
+        if (action.remove && updated.payments.some((payment) => payment.ruleId === action.ruleId && !obligations.payments.some((item) => item.id === payment.id))) {
+          action.stale = true;
+          return;
+        }
         if (updated !== obligations) obligationScheduleReady = false;
-        const next = { ...updated, payments: updated.payments.map((payment) => payment.id === action.id ? {
+        const next = action.remove ? {
+          ...updated,
+          rules: updated.rules.filter((rule) => rule.id !== action.ruleId),
+          payments: updated.payments.filter((payment) => payment.ruleId !== action.ruleId)
+        } : { ...updated, payments: updated.payments.map((payment) => payment.id === action.id ? {
           ...payment, status: action.cancel ? "unpaid" : "paid", paidDate: action.cancel ? null : date, changeId: savingsId()
         } : payment) };
         localStorage.setItem(OBLIGATION_KEY, JSON.stringify(next));
         obligations = next;
         obligationScheduleReady = true;
         obligationPaymentAction = null;
-        byId("obligation-status").textContent = action.cancel ? "Оплата отменена" : "Платёж оплачен";
+        byId("obligation-status").textContent = action.remove ? "Обязательство удалено" : action.cancel ? "Оплата отменена" : "Платёж оплачен";
         saved = true;
       };
       if (navigator.locks?.request) await navigator.locks.request(OBLIGATION_KEY, change);
       else change();
     } catch {
-      obligationStorageError("Не удалось сохранить оплату. Данные не изменены, попробуйте снова.");
+      obligationStorageError(action.remove ? "Не удалось удалить обязательство. Данные не изменены, попробуйте снова." : "Не удалось сохранить оплату. Данные не изменены, попробуйте снова.");
     } finally {
       obligationWritePending = false;
-      renderObligations();
-      if (saved) focusObligationPayment(action.id);
+      if (action.remove) render();
+      else renderObligations();
+      if (saved && action.remove && !byId("view-obligations").hidden) byId("obligation-list-heading").focus();
+      else if (saved) focusObligationPayment(action.id);
       else if (!byId("view-obligations").hidden) byId("cancel-obligation-payment").focus();
     }
   });
@@ -686,6 +708,15 @@
       button.disabled = obligationWritePending;
       button.addEventListener("click", () => openObligationPayment(payment.id));
       actions.append(button);
+      const deleteButton = document.createElement("button");
+      deleteButton.className = button.className;
+      deleteButton.type = "button";
+      deleteButton.id = `obligation-delete-${payment.id}`;
+      deleteButton.textContent = "Удалить";
+      deleteButton.setAttribute("aria-label", `Удалить обязательство: ${rule.name}, ${money(payment.amount)}, срок ${displayDate(payment.date)}`);
+      deleteButton.disabled = obligationWritePending;
+      deleteButton.addEventListener("click", () => openObligationPayment(payment.id, true));
+      actions.append(deleteButton);
       item.append(actions);
       fragment.append(item);
     });
