@@ -2381,9 +2381,12 @@
     const categoryFragment = document.createDocumentFragment();
     categories.forEach((category) => {
       const row = document.createElement("div");
+      row.className = "md3-expenses grid grid-cols-2 gap-x-6 gap-y-2 border-t border-outline-variant py-4 max-[760px]:grid-cols-1";
       const name = document.createElement("dt");
+      name.className = "md3-expenses m-0 min-w-0 text-body-small wrap-anywhere";
       name.textContent = categoryName(category);
       const amount = document.createElement("dd");
+      amount.className = "md3-expenses m-0 min-w-0 text-right text-body-small font-semibold tabular-nums wrap-anywhere max-[760px]:text-left";
       amount.textContent = invalidPeriod || !storageReadable ? "—" : money(categoryTotals.get(category));
       row.append(name, amount);
       categoryFragment.append(row);
@@ -2399,10 +2402,11 @@
     const fragment = document.createDocumentFragment();
     visible.forEach((item) => {
       const row = document.createElement("li");
-      row.className = "expense";
+      row.className = "expense md3-expenses mt-4 grid grid-cols-[44px_minmax(0,1fr)] gap-2 rounded-lg border border-outline-variant bg-surface-container-high py-4 pr-4 pl-0 has-checked:bg-primary-container has-checked:ring-2 has-checked:ring-inset has-checked:ring-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary";
       const choice = document.createElement("label");
-      choice.className = "expense-select";
+      choice.className = "expense-select md3-expenses m-0 flex min-h-11 w-11 cursor-pointer items-center justify-center self-start";
       const radio = document.createElement("input");
+      radio.className = "md3-expenses md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary m-0 size-[22px] min-h-[22px] w-[22px] cursor-pointer p-0 accent-primary disabled:cursor-not-allowed";
       radio.type = "radio";
       radio.name = "selected-expense";
       radio.checked = selectedExpense === item;
@@ -2416,21 +2420,30 @@
       });
       choice.append(radio);
       const details = document.createElement("div");
-      details.className = "expense-details";
+      details.className = "expense-details md3-expenses grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-start gap-x-4 gap-y-2 max-[760px]:grid-cols-1";
       const category = document.createElement("strong");
-      category.className = "expense-category";
+      category.className = "expense-category md3-expenses relative flex min-h-9 min-w-0 items-center pl-11 text-body font-bold wrap-anywhere before:absolute before:top-0 before:left-0 before:grid before:size-8 before:place-items-center before:rounded-sm before:text-title before:font-normal before:text-on-primary-container";
+      // Сохраняем прежние значки для названий стандартных статей.
+      const categoryAppearance = {
+        "Продукты": "before:content-['♧'/''] before:bg-primary-container",
+        "Транспорт": "before:content-['↔'/''] before:bg-secondary-container",
+        "Кредит": "before:content-['▭'/''] before:bg-primary-container",
+        "Ипотека": "before:content-['⌂'/''] before:bg-tertiary-container",
+        "Расходы на секцию ребёнка": "before:content-['⚑'/''] before:bg-tertiary-container"
+      };
+      category.className += " " + ((Object.hasOwn(categoryAppearance, categoryName(item.category)) ? categoryAppearance[categoryName(item.category)] : null) || "before:content-['◇'/''] before:bg-primary-container");
       category.textContent = categoryName(item.category);
       const amount = document.createElement("strong");
-      amount.className = "expense-amount";
+      amount.className = "expense-amount md3-expenses min-w-0 max-w-[240px] pt-2 text-right text-body font-bold tabular-nums wrap-anywhere max-[760px]:row-start-2 max-[760px]:max-w-full max-[760px]:pt-0 max-[760px]:text-left";
       amount.textContent = money(item.amount);
       const date = document.createElement("time");
-      date.className = "expense-date";
+      date.className = "expense-date md3-expenses col-span-full text-body-small text-on-surface-variant";
       date.dateTime = item.date;
       date.textContent = displayDate(item.date);
       details.append(category, amount, date);
       if (item.comment) {
         const comment = document.createElement("p");
-        comment.className = "expense-comment";
+        comment.className = "expense-comment md3-expenses col-span-full mt-2 mb-0 min-w-0 whitespace-pre-wrap text-body-small text-on-surface-variant wrap-anywhere";
         comment.textContent = item.comment;
         details.append(comment);
       }
