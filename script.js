@@ -2183,12 +2183,12 @@
     const fragment = document.createDocumentFragment();
     recent.forEach((item) => {
       const row = document.createElement("li");
-      row.className = "recent-expense grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] gap-x-6 gap-y-2 border-t border-outline-variant py-4 max-[760px]:grid-cols-1 [&>*]:min-w-0 [&>*]:wrap-anywhere md3-overview";
+      row.className = "recent-expense grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] gap-x-6 gap-y-2 border-t border-outline-variant py-4 [&>*]:min-w-0 [&>*]:wrap-anywhere md3-overview";
       const category = document.createElement("strong");
       category.className = "recent-category text-body font-bold md3-overview";
       category.textContent = categoryName(item.category);
       const amount = document.createElement("strong");
-      amount.className = "recent-amount max-w-[300px] text-right text-body font-bold max-[760px]:max-w-full max-[760px]:text-left md3-overview";
+      amount.className = "recent-amount max-w-full text-left text-body font-bold md:max-w-[300px] md:text-right md3-overview";
       amount.textContent = money(item.amount);
       const date = document.createElement("time");
       date.className = "recent-date col-span-full text-body-small text-on-surface-variant md3-overview";
@@ -2259,12 +2259,12 @@
       const date = `${month}-${String(day).padStart(2, "0")}`;
       if (storageReadable) {
         const column = document.createElement("div");
-        column.className = date === today ? "day-column is-today min-w-0 grid grid-rows-[minmax(0,1fr)_24px] rounded-t-xs [&.is-today]:bg-primary-container [&.is-today]:ring-1 [&.is-today]:ring-inset [&.is-today]:ring-primary [&.is-today_.day-label]:text-on-primary-container [&.is-today_.day-label]:font-bold md3-overview" : "day-column min-w-0 grid grid-rows-[minmax(0,1fr)_24px] rounded-t-xs [&.is-today]:bg-primary-container [&.is-today]:ring-1 [&.is-today]:ring-inset [&.is-today]:ring-primary [&.is-today_.day-label]:text-on-primary-container [&.is-today_.day-label]:font-bold md3-overview";
+        column.className = date === today ? "day-column is-today min-w-0 grid grid-rows-[minmax(0,1fr)_24px] [&:first-child_.day-label]:justify-self-start [&:last-child_.day-label]:justify-self-end rounded-t-xs [&.is-today]:bg-primary-container [&.is-today]:ring-1 [&.is-today]:ring-inset [&.is-today]:ring-primary [&.is-today_.day-label]:text-on-primary-container [&.is-today_.day-label]:font-bold md3-overview" : "day-column min-w-0 grid grid-rows-[minmax(0,1fr)_24px] [&:first-child_.day-label]:justify-self-start [&:last-child_.day-label]:justify-self-end rounded-t-xs [&.is-today]:bg-primary-container [&.is-today]:ring-1 [&.is-today]:ring-inset [&.is-today]:ring-primary [&.is-today_.day-label]:text-on-primary-container [&.is-today_.day-label]:font-bold md3-overview";
         const bar = document.createElement("div");
         bar.className = "day-bar row-start-1 self-end rounded-t-xs bg-linear-to-t from-chart-purple to-chart-pink md3-overview";
         bar.style.height = `${maximum ? Number(amount * 10000n / maximum) / 100 : 0}%`;
         const label = document.createElement("span");
-        label.className = "day-label row-start-2 pt-2 text-center text-nav-state text-on-surface-variant tabular-nums md3-overview";
+        label.className = "day-label row-start-2 w-max justify-self-center pt-2 text-center text-nav-state text-on-surface-variant tabular-nums md3-overview";
         label.textContent = day === 1 || day === daysInMonth || (day % 5 === 0 && day <= daysInMonth - 3) ? String(day) : "";
         column.append(bar, label);
         chart.append(column);
@@ -2369,7 +2369,7 @@
       period.className = "budget-note mt-2 mb-4 text-body-small text-on-surface-variant md3-overview";
       period.textContent = stats.label;
       const details = document.createElement("dl");
-      details.className = "overview-category-values m-0 grid grid-cols-3 gap-4 max-[760px]:grid-cols-1 [&>div]:min-w-0 [&_dt]:text-label [&_dt]:text-on-surface-variant [&_dd]:mt-2 [&_dd]:mb-0 [&_dd]:ml-0 [&_dd]:font-semibold [&_*]:wrap-anywhere md3-overview";
+      details.className = "overview-category-values m-0 grid grid-cols-1 gap-4 md:grid-cols-3 [&>div]:min-w-0 [&_dt]:text-label [&_dt]:text-on-surface-variant [&_dd]:mt-2 [&_dd]:mb-0 [&_dd]:ml-0 [&_dd]:font-semibold [&_*]:wrap-anywhere md3-overview";
       const values = [
         ["Потрачено", budgetMoney(spent)],
         ["Лимит", !budgetsReadable ? "—" : limit === null ? "Не задан" : money(limit)],
