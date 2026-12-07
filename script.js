@@ -683,12 +683,12 @@
     payments.forEach((payment) => {
       const rule = rules.get(payment.ruleId);
       const item = document.createElement("li");
-      item.className = "recent-expense md3-finance mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] gap-x-6 gap-y-2 rounded-lg border border-outline-variant bg-surface-container-high p-6 max-[760px]:grid-cols-1 max-[760px]:p-4 [&>*]:min-w-0 [&>*]:wrap-anywhere";
+      item.className = "recent-expense md3-finance mt-4 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] gap-x-6 gap-y-2 rounded-lg border border-outline-variant bg-surface-container-high p-4 md:p-6 [&>*]:min-w-0 [&>*]:wrap-anywhere";
       const name = document.createElement("strong");
       name.className = "md3-finance min-w-0 text-body font-bold wrap-anywhere";
       name.textContent = rule.name;
       const amount = document.createElement("strong");
-      amount.className = "recent-amount md3-finance max-w-[300px] text-right text-body font-bold max-[760px]:max-w-full max-[760px]:text-left";
+      amount.className = "recent-amount md3-finance max-w-full text-left text-body font-bold md:max-w-[300px] md:text-right";
       amount.textContent = money(payment.amount);
       const details = document.createElement("span");
       details.className = "recent-date md3-finance col-span-full text-body-small text-on-surface-variant";
@@ -698,7 +698,7 @@
       status.textContent = payment.status === "paid" ? `Оплачен: ${displayDate(payment.paidDate)}` : `Не оплачен${payment.date < today ? " · Просрочен" : ""}`;
       item.append(name, amount, details, status);
       const actions = document.createElement("div");
-      actions.className = "goal-actions income-actions md3-finance col-span-full mt-2 flex flex-wrap gap-4 max-[760px]:[&>button]:w-full";
+      actions.className = "goal-actions income-actions md3-finance col-span-full mt-2 flex flex-wrap gap-4 [&>button]:w-full md:[&>button]:w-auto md:[&>button]:shrink-0";
       const button = document.createElement("button");
       button.className = "md3-finance md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant border-outline bg-surface text-on-surface enabled:hover:bg-surface-container-high enabled:hover:border-primary";
       button.type = "button";
@@ -893,12 +893,12 @@
     const fragment = document.createDocumentFragment();
     visible.forEach((record) => {
       const row = document.createElement("li");
-      row.className = "recent-expense md3-finance mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] gap-x-6 gap-y-2 rounded-lg border border-outline-variant bg-surface-container-high p-6 max-[760px]:grid-cols-1 max-[760px]:p-4 [&>*]:min-w-0 [&>*]:wrap-anywhere";
+      row.className = "recent-expense md3-finance mt-4 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] gap-x-6 gap-y-2 rounded-lg border border-outline-variant bg-surface-container-high p-4 md:p-6 [&>*]:min-w-0 [&>*]:wrap-anywhere";
       const name = document.createElement("strong");
       name.className = "md3-finance min-w-0 text-body font-bold wrap-anywhere";
       name.textContent = record.name;
       const amount = document.createElement("strong");
-      amount.className = "recent-amount md3-finance max-w-[300px] text-right text-body font-bold max-[760px]:max-w-full max-[760px]:text-left";
+      amount.className = "recent-amount md3-finance max-w-full text-left text-body font-bold md:max-w-[300px] md:text-right";
       amount.textContent = money(record.amount);
       const date = document.createElement("time");
       date.className = "recent-date md3-finance col-span-full text-body-small text-on-surface-variant";
@@ -912,7 +912,7 @@
         row.append(comment);
       }
       const actions = document.createElement("div");
-      actions.className = "goal-actions income-actions md3-finance col-span-full mt-2 flex flex-wrap gap-4 max-[760px]:[&>button]:w-full";
+      actions.className = "goal-actions income-actions md3-finance col-span-full mt-2 flex flex-wrap gap-4 [&>button]:w-full md:[&>button]:w-auto md:[&>button]:shrink-0";
       const edit = document.createElement("button");
       edit.className = "md3-finance md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant border-outline bg-surface text-on-surface enabled:hover:bg-surface-container-high enabled:hover:border-primary";
       edit.id = `income-edit-${record.id}`;
@@ -1076,7 +1076,7 @@
       const tenths = balance <= 0n ? 0n : balance >= target ? 1000n : balance * 1000n / target;
       const percent = `${tenths / 10n}${tenths % 10n ? `,${tenths % 10n}` : ""}%`;
       const card = document.createElement("article");
-      card.className = "card goal-card md3-savings min-w-0 mb-6 rounded-lg border border-outline-variant bg-surface-container p-8 shadow-level-1 max-[760px]:p-6";
+      card.className = "card goal-card md3-savings min-w-0 mb-6 rounded-lg border border-outline-variant bg-surface-container p-4 shadow-level-1 md:p-6 lg:p-8";
       const heading = document.createElement("h3");
       heading.className = "md3-savings md3-heading m-0 min-w-0 text-title font-semibold wrap-anywhere";
       heading.id = `goal-${goal.id}`;
@@ -1134,7 +1134,7 @@
         card.append(negative);
       }
       const actions = document.createElement("div");
-      actions.className = "goal-actions md3-savings mt-6 flex flex-wrap gap-4 max-[760px]:[&>button]:w-full";
+      actions.className = "goal-actions md3-savings mt-6 flex flex-wrap gap-4 [&>button]:w-full md:[&>button]:w-auto md:[&>button]:shrink-0";
       [["deposit", "Пополнить"], ["withdraw", "Снять"], ["history", "История"], ["edit", "Изменить"], ["delete", "Удалить"]].forEach(([action, label]) => {
         const button = document.createElement("button");
         button.id = `${action}-${goal.id}`;
@@ -2083,7 +2083,7 @@
       categories.forEach((category, index) => {
         const article = daily.articles[index];
         const row = document.createElement("section");
-        row.className = "budget-category md3-budget mt-4 min-w-0 rounded-lg border border-outline-variant p-6 max-[760px]:p-4 " + (article.archived ? "border-dashed bg-surface" : "bg-surface-container-high");
+        row.className = "budget-category md3-budget mt-4 min-w-0 rounded-lg border border-outline-variant p-4 md:p-6 " + (article.archived ? "border-dashed bg-surface" : "bg-surface-container-high");
         const heading = document.createElement("h3");
         heading.className = "md3-budget md3-heading mt-0 mb-2 text-title-small font-semibold wrap-anywhere";
         heading.id = `budget-heading-${index}`;
@@ -2102,7 +2102,7 @@
           row.append(text);
         });
         const controls = document.createElement("div");
-        controls.className = "budget-controls md3-budget mt-4 flex flex-wrap items-end gap-4 max-[760px]:[&>button]:w-full";
+        controls.className = "budget-controls md3-budget mt-4 flex flex-wrap items-end gap-4 [&>button]:w-full md:[&>button]:w-auto md:[&>button]:shrink-0 min-w-0 [&>*]:min-w-0 [&>*]:wrap-anywhere";
         [["edit", "Изменить"], [article.archived ? "restore" : "archive", article.archived ? "Восстановить" : "В архив"], ["delete", "Удалить"]].forEach(([action, label]) => {
           const button = document.createElement("button");
           button.className = "md3-budget md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant" + " " + (action === "delete" ? "border-error bg-error-container text-on-error-container enabled:hover:bg-error enabled:hover:text-on-error" : "border-outline bg-surface text-on-surface enabled:hover:bg-surface-container-high enabled:hover:border-primary");
@@ -2426,12 +2426,12 @@
     const categoryFragment = document.createDocumentFragment();
     categories.forEach((category) => {
       const row = document.createElement("div");
-      row.className = "md3-expenses grid grid-cols-2 gap-x-6 gap-y-2 border-t border-outline-variant py-4 max-[760px]:grid-cols-1";
+      row.className = "md3-expenses grid grid-cols-1 gap-x-6 gap-y-2 border-t border-outline-variant py-4 md:grid-cols-2";
       const name = document.createElement("dt");
       name.className = "md3-expenses m-0 min-w-0 text-body-small wrap-anywhere";
       name.textContent = categoryName(category);
       const amount = document.createElement("dd");
-      amount.className = "md3-expenses m-0 min-w-0 text-right text-body-small font-semibold tabular-nums wrap-anywhere max-[760px]:text-left";
+      amount.className = "md3-expenses m-0 min-w-0 text-left text-body-small font-semibold tabular-nums wrap-anywhere md:text-right";
       amount.textContent = invalidPeriod || !storageReadable ? "—" : money(categoryTotals.get(category));
       row.append(name, amount);
       categoryFragment.append(row);
@@ -2465,7 +2465,7 @@
       });
       choice.append(radio);
       const details = document.createElement("div");
-      details.className = "expense-details md3-expenses grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-start gap-x-4 gap-y-2 max-[760px]:grid-cols-1";
+      details.className = "expense-details md3-expenses grid min-w-0 grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-start gap-x-4 gap-y-2";
       const category = document.createElement("strong");
       category.className = "expense-category md3-expenses relative flex min-h-9 min-w-0 items-center pl-11 text-body font-bold wrap-anywhere before:absolute before:top-0 before:left-0 before:grid before:size-8 before:place-items-center before:rounded-sm before:text-title before:font-normal before:text-on-primary-container";
       // Сохраняем прежние значки для названий стандартных статей.
@@ -2479,7 +2479,7 @@
       category.className += " " + ((Object.hasOwn(categoryAppearance, categoryName(item.category)) ? categoryAppearance[categoryName(item.category)] : null) || "before:content-['◇'/''] before:bg-primary-container");
       category.textContent = categoryName(item.category);
       const amount = document.createElement("strong");
-      amount.className = "expense-amount md3-expenses min-w-0 max-w-[240px] pt-2 text-right text-body font-bold tabular-nums wrap-anywhere max-[760px]:row-start-2 max-[760px]:max-w-full max-[760px]:pt-0 max-[760px]:text-left";
+      amount.className = "expense-amount md3-expenses min-w-0 max-w-full row-start-2 text-left text-body font-bold tabular-nums wrap-anywhere md:row-auto md:max-w-[240px] md:pt-2 md:text-right";
       amount.textContent = money(item.amount);
       const date = document.createElement("time");
       date.className = "expense-date md3-expenses col-span-full text-body-small text-on-surface-variant";
