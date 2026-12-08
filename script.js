@@ -1,5 +1,32 @@
 "use strict";
 
+// Показывает приветствие по местному часу и случайный совет о семейных расходах.
+function showGreeting() {
+  const hour = new Date().getHours();
+  let greeting = "";
+  if (hour < 12) {
+    greeting = "Доброе утро";
+  } else if (hour < 18) {
+    greeting = "Добрый день";
+  } else {
+    greeting = "Добрый вечер";
+  }
+
+  const tips = [
+    "Записывайте расходы сразу после покупки.",
+    "Планируйте обязательные платежи заранее.",
+    "Проверяйте семейный бюджет каждую неделю.",
+    "Сравнивайте расходы за текущий и прошлый месяцы.",
+    "Откладывайте часть дохода на семейные цели.",
+    "Мой совет обсуждайте семейные расходы вместе и планируйте бюджет всей семьёй"
+  ];
+  const tipIndex = Math.floor(Math.random() * tips.length);
+  document.getElementById("greeting").textContent = greeting;
+  document.getElementById("daily-tip").textContent = "Совет дня: " + tips[tipIndex];
+}
+
+showGreeting();
+
 // Настройка оформления хранится отдельно от финансовых документов.
 (() => {
   const key = "family-theme-v1";
