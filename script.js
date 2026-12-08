@@ -28,6 +28,7 @@ function showGreeting() {
 showGreeting();
 
 // Настройка оформления хранится отдельно от финансовых документов.
+// Настраивает выбор и сохранение темы оформления.
 (() => {
   const key = "family-theme-v1";
   const choices = document.querySelectorAll("[data-theme-choice]");
@@ -40,15 +41,18 @@ showGreeting();
   } catch {
     // Если чтение запрещено, начинаем с темы устройства.
   }
+  // Применяет выбранную тему и обновляет кнопки выбора.
   const apply = () => {
     document.documentElement.dataset.theme = preference === "system"
       ? (system.matches ? "dark" : "light") : preference;
+    // Отмечает кнопку действующей темы.
     choices.forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.themeChoice === document.documentElement.dataset.theme));
     });
   };
   apply();
   system.addEventListener("change", apply);
+  // Подключает кнопки темы и сохраняет выбранное оформление.
   choices.forEach((button) => button.addEventListener("click", () => {
     preference = button.dataset.themeChoice;
     apply();
@@ -63,6 +67,7 @@ showGreeting();
   }));
 })();
 
+// Настраивает учёт расходов, бюджетов, доходов, платежей и накоплений.
 (() => {
   const STORAGE_KEY = "family-expenses-v1";
   const BUDGET_KEY = "family-budgets-v1";
@@ -72,18 +77,22 @@ showGreeting();
   const OBLIGATION_KEY = "family-obligations-v1";
   let categories = [];
   let daily = { version: 1, articles: [], expenses: [], legacyBudgets: {} };
+  // Возвращает название статьи, находя её по идентификатору.
   const categoryName = (id) => daily.articles.find((article) => article.id === id)?.name || "Статья недоступна";
+  // Находит элемент страницы по идентификатору.
   const byId = (id) => document.getElementById(id);
 
   // Разделяем тысячи, сохраняя позицию выделения относительно цифр.
   ["amount", "article-amount"].forEach((id) => {
     const field = byId(id);
+    // Разделяет тысячи пробелами, сохраняя положение выделения.
     const formatInput = () => {
       const value = field.value;
       if (!/^[\d \u00a0\u202f]*$/.test(value)) return;
       const digits = value.replace(/[ \u00a0\u202f]/g, "");
       const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
       if (value === formatted) return;
+      // Вычисляет положение курсора после добавления пробелов.
       const position = (offset) => {
         const count = value.slice(0, offset).replace(/[ \u00a0\u202f]/g, "").length;
         let index = 0;
@@ -100,9 +109,11 @@ showGreeting();
       field.value = formatted;
       field.setSelectionRange(start, end, direction);
     };
+    // Форматирует сумму после завершённого ввода.
     field.addEventListener("input", (event) => {
       if (!event.isComposing) formatInput();
     });
+    // Удаляет цифру вместе с соседним разделителем тысяч.
     field.addEventListener("beforeinput", (event) => {
       if (event.isComposing || !event.cancelable || field.selectionStart !== field.selectionEnd ||
           !/^\d[\d ]*$/.test(field.value)) return;
@@ -128,14 +139,17 @@ showGreeting();
 
   const menuToggle = byId("menu-toggle");
   const menu = byId("section-menu");
+  // Открывает или закрывает меню разделов.
   function setMenuOpen(open) {
     menuToggle.setAttribute("aria-expanded", String(open));
     menu.inert = !open;
     menu.classList.toggle("is-open", open);
   }
+  // Переключает состояние меню по нажатию кнопки.
   menuToggle.addEventListener("click", () => {
     setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
   });
+  // Закрывает меню клавишей Escape и возвращает фокус на кнопку.
   document.querySelector(".sidebar").addEventListener("keydown", (event) => {
     if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
       event.preventDefault();
@@ -144,11 +158,14 @@ showGreeting();
     }
   });
 
+  // Показывает выбранный раздел и переводит фокус на его заголовок или сумму.
   function showView(view, focusAmount = false) {
     if (!views[view]) return;
     setMenuOpen(false);
     refreshData();
+    // Скрывает все разделы, кроме выбранного.
     Object.keys(views).forEach((name) => { byId(`view-${name}`).hidden = name !== view; });
+    // Отмечает текущий раздел в навигации.
     document.querySelectorAll(".nav-button").forEach((button) => {
       if (button.dataset.view === view) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
@@ -158,10 +175,14 @@ showGreeting();
     (focusAmount ? byId("amount") : byId("page-title")).focus();
   }
 
+  // Подключает переходы по кнопкам разделов.
   document.querySelectorAll("[data-view]").forEach((button) => {
+    // Открывает раздел, указанный на кнопке.
     button.addEventListener("click", () => showView(button.dataset.view));
   });
+  // Подключает кнопки быстрого добавления траты.
   document.querySelectorAll("[data-open-expense]").forEach((button) => {
+    // Открывает раздел трат и переводит фокус на сумму.
     button.addEventListener("click", () => showView("expenses", true));
   });
   const form = byId("expense-form");
@@ -216,7 +237,9 @@ showGreeting();
   let incomeDeleteSnapshot = null;
   let incomeDeleteConflict = false;
 
+  // Обновляет доступность удаления дохода и сообщение о конфликте.
   function renderIncomeDelete() {
+    // Находит доход, выбранный для удаления.
     const record = incomesReadable ? incomes.records.find((item) => item.id === incomeDeleteId) : null;
     if (incomeDeleteId !== null && incomesReadable && (!record || JSON.stringify(record) !== incomeDeleteSnapshot)) {
       incomeDeleteConflict = true;
@@ -231,6 +254,7 @@ showGreeting();
       : "";
   }
 
+  // Закрывает подтверждение удаления дохода и очищает его состояние.
   function closeIncomeDelete() {
     const id = incomeDeleteId;
     incomeDeleteId = null;
@@ -244,10 +268,12 @@ showGreeting();
     return id;
   }
 
+  // Открывает подтверждение удаления выбранного дохода.
   function openIncomeDelete(id) {
     if (incomeWritePending) return;
     loadIncomes();
     renderIncomes();
+    // Находит доход для показа подтверждения удаления.
     const record = incomesReadable ? incomes.records.find((item) => item.id === id) : null;
     if (!record) return;
     incomeDeleteId = id;
@@ -263,6 +289,7 @@ showGreeting();
     byId("cancel-income-delete").focus();
   }
 
+  // Отменяет удаление дохода и возвращает фокус в историю.
   byId("cancel-income-delete").addEventListener("click", () => {
     if (incomeWritePending || incomeDeleteId === null) return;
     const id = closeIncomeDelete();
@@ -270,6 +297,7 @@ showGreeting();
       (byId(`income-delete-${id}`) || byId("income-history-heading")).focus();
     }
   });
+  // Сохраняет подтверждённое удаление дохода с защитой от одновременной записи.
   byId("confirm-income-delete").addEventListener("click", async () => {
     if (incomeWritePending || incomeDeleteId === null || incomeDeleteConflict || !incomesReadable) return;
     const id = incomeDeleteId;
@@ -278,10 +306,12 @@ showGreeting();
     let removed = false;
     renderIncomes();
     try {
+      // Проверяет актуальность дохода и удаляет его из хранилища.
       const remove = () => {
         loadIncomes();
         renderIncomeDelete();
         if (!incomesReadable || incomeDeleteConflict) return;
+        // Оставляет все доходы, кроме удаляемого.
         const next = { version: 1, records: incomes.records.filter((record) => record.id !== id) };
         localStorage.setItem(INCOME_KEY, JSON.stringify(next));
         incomes = next;
@@ -301,11 +331,14 @@ showGreeting();
     }
   });
 
+  // Обновляет форму изменения дохода и предупреждение о конфликте.
   function renderIncomeEdit() {
+    // Находит доход, открытый для изменения.
     const record = incomesReadable ? incomes.records.find((item) => item.id === incomeEditId) : null;
     if (incomeEditId !== null && incomesReadable && (!record || JSON.stringify(record) !== incomeEditSnapshot)) {
       incomeEditConflict = true;
     }
+    // Блокирует поля изменения дохода на время записи.
     incomeEditFields.forEach((id) => { byId(id).disabled = incomeWritePending; });
     byId("save-income-edit").disabled = incomeWritePending || !incomesReadable || incomeEditConflict;
     byId("cancel-income-edit").disabled = incomeWritePending;
@@ -319,12 +352,14 @@ showGreeting();
     byId("income-edit-date-display").textContent = validDate(date) ? displayDate(date) : "";
   }
 
+  // Возвращает фокус на кнопку изменения дохода или заголовок истории.
   function focusIncomeEditAction(id) {
     if (!byId("view-incomes").hidden) {
       (byId(`income-edit-${id}`) || byId("income-history-heading")).focus();
     }
   }
 
+  // Закрывает форму изменения дохода и очищает её состояние.
   function closeIncomeEdit() {
     const id = incomeEditId;
     incomeEditId = null;
@@ -332,15 +367,18 @@ showGreeting();
     incomeEditConflict = false;
     byId("income-edit-editor").hidden = true;
     byId("income-edit-form").reset();
+    // Убирает ошибки полей изменения дохода.
     incomeEditFields.forEach((field) => fieldError(field, ""));
     renderIncomeEdit();
     return id;
   }
 
+  // Открывает форму изменения выбранного дохода.
   function openIncomeEdit(id) {
     if (incomeWritePending) return;
     loadIncomes();
     renderIncomes();
+    // Находит доход для заполнения формы изменения.
     const record = incomesReadable ? incomes.records.find((item) => item.id === id) : null;
     if (!record) return;
     incomeEditId = id;
@@ -352,6 +390,7 @@ showGreeting();
     byId("income-edit-amount").value = String(record.amount).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     byId("income-edit-date").value = record.date;
     byId("income-edit-comment").value = record.comment;
+    // Убирает прежние ошибки полей изменения дохода.
     incomeEditFields.forEach((field) => fieldError(field, ""));
     byId("income-edit-editor").hidden = false;
     renderIncomeEdit();
@@ -359,11 +398,13 @@ showGreeting();
   }
 
   byId("income-edit-date").addEventListener("input", renderIncomeEdit);
+  // Отменяет изменение дохода и возвращает фокус на его кнопку.
   byId("cancel-income-edit").addEventListener("click", () => {
     if (incomeWritePending || incomeEditId === null) return;
     const id = closeIncomeEdit();
     focusIncomeEditAction(id);
   });
+  // Проверяет и сохраняет изменения дохода.
   byId("income-edit-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (incomeWritePending || incomeEditId === null || incomeEditConflict || !incomesReadable) return;
@@ -377,6 +418,7 @@ showGreeting();
     fieldError("income-edit-amount", amount === null ? "Введите положительную целую сумму до 9 007 199 254 740 991 ₸." : "");
     fieldError("income-edit-date", validDate(date) ? "" : "Укажите корректную дату.");
     fieldError("income-edit-comment", Array.from(comment).length > 1000 ? "Комментарий — не больше 1 000 символов." : "");
+    // Находит первое неверно заполненное поле дохода.
     const invalid = incomeEditFields.find((id) => byId(id).getAttribute("aria-invalid") === "true");
     if (invalid) { byId(invalid).focus(); return; }
     const id = incomeEditId;
@@ -384,10 +426,12 @@ showGreeting();
     let saved = false;
     renderIncomes();
     try {
+      // Проверяет актуальность дохода и записывает его изменения.
       const edit = () => {
         loadIncomes();
         renderIncomeEdit();
         if (!incomesReadable || incomeEditConflict) return;
+        // Заменяет изменяемый доход в списке записей.
         const next = { version: 1, records: incomes.records.map((record) =>
           record.id === id ? { ...record, name, amount, date, comment } : record) };
         localStorage.setItem(INCOME_KEY, JSON.stringify(next));
@@ -418,21 +462,29 @@ showGreeting();
   let obligationPaymentAction = null;
   let obligationScheduleReady = true;
 
+  // Показывает распределение денег семьи за текущий месяц.
   function renderFamilyMoney(now = new Date()) {
     const month = localDate(now).slice(0, 7);
+    // Выбирает доходы текущего месяца.
     const income = incomesReadable ? total(incomes.records.filter((item) => item.date.startsWith(month))) : null;
+    // Выбирает траты текущего месяца.
     const spent = storageReadable ? total(expenses.filter((item) => item.date.startsWith(month))) : null;
+    // Выбирает обязательные платежи, оплаченные в текущем месяце.
     const paid = obligationsReadable ? total(obligations.payments.filter((item) => item.status === "paid" && item.paidDate.startsWith(month))) : null;
+    // Выбирает неоплаченные обязательные платежи.
     const reserved = obligationsReadable && obligationScheduleReady ? total(obligations.payments.filter((item) => item.status === "unpaid")) : null;
     const plan = budgetsReadable ? monthBudgetPlan(now) : null;
     const unspent = plan === null || spent === null ? null : plan > spent ? plan - spent : 0n;
+    // Складывает остатки всех целей накопления.
     const saved = savingsReadable ? savings.goals.reduce((sum, goal) => {
       const balance = goalBalance(goal);
       return sum + (balance > 0n ? balance : 0n);
     }, 0n) : null;
     const allocated = [spent, unspent, paid, reserved, saved].includes(null) ? null : spent + unspent + paid + reserved + saved;
     const available = income === null || allocated === null ? null : income - allocated;
+    // Обновляет показатели денег семьи в обзоре и бюджете.
     ["overview", "budget"].forEach((view) => {
+      // Показывает каждый денежный показатель в выбранном разделе.
       Object.entries({ income, allocated, expenses: spent, unspent, paid, reserved, saved, available }).forEach(([name, amount]) => {
         // На обзоре обычные траты уже показаны в верхней карточке «Потрачено».
         if (view === "overview" && name === "expenses") return;
@@ -447,21 +499,28 @@ showGreeting();
     });
   }
 
+  // Создаёт снимок платежа вместе с его правилом для проверки изменений.
   function obligationPaymentSnapshot(payment) {
+    // Находит правило выбранного платежа.
     return JSON.stringify([payment, obligations.rules.find((rule) => rule.id === payment.ruleId)]);
   }
 
+  // Создаёт снимок правила и его платежей перед удалением.
   function obligationDeleteSnapshot(ruleId) {
     return JSON.stringify([
+      // Находит правило, выбранное для удаления.
       obligations.rules.find((rule) => rule.id === ruleId),
+      // Выбирает все платежи удаляемого правила.
       obligations.payments.filter((payment) => payment.ruleId === ruleId)
     ]);
   }
 
+  // Обновляет подтверждение оплаты или удаления обязательного платежа.
   function renderObligationPayment(now = new Date()) {
     byId("obligation-payment-editor").hidden = !obligationPaymentAction;
     if (!obligationPaymentAction) return;
     const action = obligationPaymentAction;
+    // Находит платёж, открытый для подтверждения действия.
     const payment = obligationsReadable ? obligations.payments.find((item) => item.id === action.id) : null;
     if (obligationsReadable && (!payment || (action.remove ? obligationDeleteSnapshot(action.ruleId) : obligationPaymentSnapshot(payment)) !== action.snapshot)) action.stale = true;
     byId("obligation-payment-state").textContent = !obligationsReadable ? "Не удалось прочитать платежи. Действие приостановлено." : action.stale ? "Платёж изменён или удалён. Закройте подтверждение и откройте платёж заново." : "";
@@ -473,11 +532,14 @@ showGreeting();
     byId("obligation-paid-date-display").textContent = validDate(date) ? `Выбрано: ${displayDate(date)}` : "";
   }
 
+  // Открывает подтверждение оплаты платежа или удаления его правила.
   function openObligationPayment(id, remove = false) {
     if (obligationWritePending) return;
     loadObligations();
+    // Находит выбранный обязательный платёж.
     const payment = obligationsReadable ? obligations.payments.find((item) => item.id === id) : null;
     if (!payment) { renderObligations(); return; }
+    // Находит правило выбранного обязательного платежа.
     const rule = obligations.rules.find((item) => item.id === payment.ruleId);
     const cancel = payment.status === "paid";
     obligationPaymentAction = { id, ruleId: rule.id, cancel, remove, snapshot: remove ? obligationDeleteSnapshot(rule.id) : obligationPaymentSnapshot(payment), stale: false };
@@ -485,7 +547,9 @@ showGreeting();
     byId("obligation-payment-details").textContent = `${rule.name} — ${money(payment.amount)}. Срок: ${displayDate(payment.date)}.${cancel ? ` Оплачен: ${displayDate(payment.paidDate)}.` : ""}`;
     byId("obligation-payment-note").textContent = cancel ? "Сумма вернётся в резерв и будет исключена из обязательных оплат месяца фактической оплаты." : "Оплата учтётся в деньгах семьи. Повторно добавлять её в «Траты» не нужно.";
     if (remove) {
+      // Выбирает платежи выбранного правила.
       const payments = obligations.payments.filter((item) => item.ruleId === rule.id);
+      // Выбирает неоплаченные и оплаченные платежи для итогов подтверждения.
       byId("obligation-payment-details").textContent = `${rule.name} · ${obligationFrequencies[rule.frequency]}. Платежей: ${payments.length}. Не оплачено: ${money(total(payments.filter((item) => item.status === "unpaid")))}. Оплачено: ${money(total(payments.filter((item) => item.status === "paid")))}.`;
       byId("obligation-payment-note").textContent = "Будут удалены все платежи этого обязательства, включая оплаченные. Новые повторения создаваться не будут. Восстановить удалённое нельзя. Неоплаченные суммы уйдут из резерва, оплаченные — из обязательных расходов по датам оплаты. Это исправление учёта, а не возврат денег.";
     }
@@ -498,12 +562,16 @@ showGreeting();
     byId("cancel-obligation-payment").focus();
   }
 
+  // Возвращает фокус на действие с обязательным платежом.
   function focusObligationPayment(id, remove = false) {
     if (!byId("view-obligations").hidden) (byId(`obligation-${remove ? "delete" : "action"}-${id}`) || byId("obligation-list-heading")).focus();
   }
 
+  // Обновляет список обязательных платежей после смены фильтра.
   byId("obligation-list-filter").addEventListener("change", () => renderObligations());
+  // Обновляет подтверждение оплаты после изменения даты.
   byId("obligation-paid-date").addEventListener("input", () => renderObligationPayment());
+  // Отменяет действие с обязательным платежом.
   byId("cancel-obligation-payment").addEventListener("click", () => {
     if (obligationWritePending || !obligationPaymentAction) return;
     const { id, remove } = obligationPaymentAction;
@@ -511,6 +579,7 @@ showGreeting();
     renderObligations();
     focusObligationPayment(id, remove);
   });
+  // Проверяет и сохраняет оплату платежа или удаление правила.
   byId("obligation-payment-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (obligationWritePending || !obligationPaymentAction || obligationPaymentAction.stale || !obligationsReadable) return;
@@ -522,6 +591,7 @@ showGreeting();
     renderObligations();
     let saved = false;
     try {
+      // Проверяет актуальность данных и записывает действие с платежом.
       const change = () => {
         loadObligations();
         renderObligationPayment();
@@ -531,6 +601,7 @@ showGreeting();
           return;
         }
         const updated = appendMissingObligationPayments(obligations);
+        // Проверяет, появились ли новые платежи удаляемого правила.
         if (action.remove && updated.payments.some((payment) => payment.ruleId === action.ruleId && !obligations.payments.some((item) => item.id === payment.id))) {
           action.stale = true;
           return;
@@ -538,8 +609,11 @@ showGreeting();
         if (updated !== obligations) obligationScheduleReady = false;
         const next = action.remove ? {
           ...updated,
+          // Оставляет все правила, кроме удаляемого.
           rules: updated.rules.filter((rule) => rule.id !== action.ruleId),
+          // Оставляет платежи остальных правил.
           payments: updated.payments.filter((payment) => payment.ruleId !== action.ruleId)
+        // Обновляет состояние выбранного платежа.
         } : { ...updated, payments: updated.payments.map((payment) => payment.id === action.id ? {
           ...payment, status: action.cancel ? "unpaid" : "paid", paidDate: action.cancel ? null : date, changeId: savingsId()
         } : payment) };
@@ -564,11 +638,13 @@ showGreeting();
     }
   });
 
+  // Показывает или скрывает ошибку хранения обязательных платежей.
   function obligationStorageError(message) {
     byId("obligation-storage-error").textContent = message;
     byId("obligation-storage-error").hidden = !message;
   }
 
+  // Загружает и проверяет обязательные платежи из хранилища.
   function loadObligations() {
     try {
       const raw = localStorage.getItem(OBLIGATION_KEY);
@@ -577,6 +653,7 @@ showGreeting();
       const paymentIds = new Set();
       const occurrences = new Set();
       if (!saved || saved.version !== 1 || !Array.isArray(saved.rules) || !Array.isArray(saved.payments) ||
+        // Проверяет сохранённые правила обязательных платежей.
         !saved.rules.every((rule) => {
           if (!rule || typeof rule.id !== "string" || !rule.id || ruleIds.has(rule.id) ||
             typeof rule.name !== "string" || !rule.name.trim() || Array.from(rule.name).length > 100 ||
@@ -584,6 +661,7 @@ showGreeting();
             !Object.hasOwn(obligationFrequencies, rule.frequency)) return false;
           ruleIds.add(rule.id);
           return true;
+        // Проверяет сохранённые платежи и их связи с правилами.
         }) || !saved.payments.every((payment) => {
           if (!payment || typeof payment.id !== "string" || !payment.id || paymentIds.has(payment.id) ||
             !ruleIds.has(payment.ruleId) || !validDate(payment.date) ||
@@ -606,6 +684,7 @@ showGreeting();
   }
 
   // Always derive each occurrence from the original day, including after February.
+  // Рассчитывает начальные даты обязательных платежей до текущего дня.
   function initialObligationDates(date, frequency, today) {
     const dates = [date];
     if (frequency === "once") return dates;
@@ -626,12 +705,17 @@ showGreeting();
 
   // Rebuild expected dates from the original rule; existing paid and unpaid
   // occurrences both occupy their dates, including after moving the clock back.
+  // Добавляет недостающие обязательные платежи по правилам расписания.
   function appendMissingObligationPayments(saved, now = new Date()) {
     const today = localDate(now);
+    // Собирает уже существующие сочетания правила и даты платежа.
     const occurrences = new Set(saved.payments.map((payment) => `${payment.ruleId}:${payment.date}`));
+    // Собирает занятые идентификаторы правил и платежей.
     const ids = new Set([...saved.rules, ...saved.payments].map((item) => item.id));
     const added = [];
+    // Обрабатывает каждое правило расписания платежей.
     saved.rules.forEach((rule) => {
+      // Добавляет платёж для отсутствующей даты правила.
       initialObligationDates(rule.date, rule.frequency, today).forEach((date) => {
         const key = `${rule.id}:${date}`;
         if (occurrences.has(key)) return;
@@ -645,6 +729,7 @@ showGreeting();
     return added.length ? { ...saved, payments: [...saved.payments, ...added] } : saved;
   }
 
+  // Синхронизирует расписание обязательных платежей с текущей датой.
   async function synchronizeObligationSchedule(now = new Date()) {
     if (obligationWritePending || !obligationsReadable) return;
     // Avoid rewriting storage or rebuilding controls when nothing is due.
@@ -656,6 +741,7 @@ showGreeting();
     obligationScheduleReady = false;
     renderObligations(now);
     try {
+      // Загружает расписание и сохраняет недостающие платежи.
       const synchronize = () => {
         loadObligations();
         if (!obligationsReadable) return;
@@ -676,6 +762,7 @@ showGreeting();
     }
   }
 
+  // Показывает форму и список обязательных платежей.
   function renderObligations(now = new Date()) {
     renderFamilyMoney(now);
     renderObligationPayment(now);
@@ -683,6 +770,7 @@ showGreeting();
     if (!obligationDateEdited && !obligationConfirmation) byId("obligation-date").value = today;
     const date = byId("obligation-date").value;
     byId("obligation-date-display").textContent = validDate(date) ? `Выбрано: ${displayDate(date)}` : "";
+    // Блокирует поля платежа во время записи или подтверждения.
     obligationFields.forEach((id) => { byId(id).disabled = obligationWritePending || Boolean(obligationConfirmation); });
     byId("preview-obligation").disabled = obligationWritePending || !obligationsReadable || Boolean(obligationConfirmation);
     byId("confirm-obligation").disabled = obligationWritePending || !obligationsReadable;
@@ -696,7 +784,9 @@ showGreeting();
     }
     const filter = byId("obligation-list-filter").value;
     const month = today.slice(0, 7);
+    // Выбирает платежи по текущему фильтру.
     const payments = obligationsReadable ? obligations.payments.filter((payment) => filter === "all" || (filter === "paid" ? payment.status === "paid" :
+      // Сортирует выбранные платежи для отображения.
       payment.status === "unpaid" || payment.date.startsWith(month) || payment.paidDate?.startsWith(month))).sort((a, b) =>
       Number(a.status === "paid") - Number(b.status === "paid") || a.date.localeCompare(b.date)) : [];
     byId("obligation-count").textContent = `Записей: ${obligationsReadable ? payments.length : "—"}`;
@@ -706,7 +796,9 @@ showGreeting();
     if (signature === renderedObligations) return;
     renderedObligations = signature;
     const fragment = document.createDocumentFragment();
+    // Связывает идентификаторы правил с их данными.
     const rules = new Map(obligations.rules.map((rule) => [rule.id, rule]));
+    // Создаёт строку обязательного платежа.
     payments.forEach((payment) => {
       const rule = rules.get(payment.ruleId);
       const item = document.createElement("li");
@@ -733,6 +825,7 @@ showGreeting();
       button.textContent = payment.status === "paid" ? "Отменить оплату" : "Оплатить";
       button.setAttribute("aria-label", `${button.textContent}: ${rule.name}, ${money(payment.amount)}, срок ${displayDate(payment.date)}`);
       button.disabled = obligationWritePending;
+      // Открывает подтверждение оплаты выбранного платежа.
       button.addEventListener("click", () => openObligationPayment(payment.id));
       actions.append(button);
       const deleteButton = document.createElement("button");
@@ -742,6 +835,7 @@ showGreeting();
       deleteButton.textContent = "Удалить";
       deleteButton.setAttribute("aria-label", `Удалить обязательство: ${rule.name}, ${money(payment.amount)}, срок ${displayDate(payment.date)}`);
       deleteButton.disabled = obligationWritePending;
+      // Открывает подтверждение удаления правила выбранного платежа.
       deleteButton.addEventListener("click", () => openObligationPayment(payment.id, true));
       actions.append(deleteButton);
       item.append(actions);
@@ -750,7 +844,9 @@ showGreeting();
     byId("obligation-list").replaceChildren(fragment);
   }
 
+  // Сохраняет признак ручного выбора даты и обновляет платежи.
   byId("obligation-date").addEventListener("input", () => { obligationDateEdited = true; renderObligations(); });
+  // Проверяет новый обязательный платёж перед подтверждением.
   byId("obligation-form").addEventListener("submit", (event) => {
     event.preventDefault();
     if (obligationWritePending || obligationConfirmation || !obligationsReadable) return;
@@ -764,12 +860,14 @@ showGreeting();
     fieldError("obligation-amount", amount === null ? "Введите положительную целую сумму до 9 007 199 254 740 991 ₸." : "");
     fieldError("obligation-date", validDate(date) ? "" : "Укажите корректную дату.");
     fieldError("obligation-frequency", Object.hasOwn(obligationFrequencies, frequency) ? "" : "Выберите периодичность.");
+    // Находит первое неверно заполненное поле обязательного платежа.
     const invalid = obligationFields.find((id) => byId(id).getAttribute("aria-invalid") === "true");
     if (invalid) { byId(invalid).focus(); return; }
     obligationConfirmation = { name, amount, date, frequency, month: localDate().slice(0, 7), dates: initialObligationDates(date, frequency, localDate()) };
     renderObligations();
     byId("cancel-obligation").focus();
   });
+  // Отменяет создание обязательного платежа.
   byId("cancel-obligation").addEventListener("click", () => {
     if (obligationWritePending) return;
     obligationConfirmation = null;
@@ -778,6 +876,7 @@ showGreeting();
     renderObligations();
     byId("preview-obligation").focus();
   });
+  // Сохраняет подтверждённое правило обязательных платежей.
   byId("confirm-obligation").addEventListener("click", async () => {
     if (obligationWritePending || !obligationConfirmation || !obligationsReadable) return;
     const pending = obligationConfirmation;
@@ -793,6 +892,7 @@ showGreeting();
     renderObligations();
     let saved = false;
     try {
+      // Проверяет свежие данные и создаёт правило с платежами.
       const create = () => {
         loadObligations();
         if (!obligationsReadable) return;
@@ -803,7 +903,9 @@ showGreeting();
         }
         const updated = appendMissingObligationPayments(obligations);
         if (updated !== obligations) obligationScheduleReady = false;
+        // Собирает занятые идентификаторы перед созданием платежей.
         const ids = new Set([...updated.rules, ...updated.payments].map((item) => item.id));
+        // Создаёт свободный идентификатор правила или платежа.
         const uniqueId = () => {
           let id;
           do { id = savingsId(); } while (ids.has(id));
@@ -811,6 +913,7 @@ showGreeting();
           return id;
         };
         const rule = { id: uniqueId(), name: pending.name, amount: pending.amount, date: pending.date, frequency: pending.frequency };
+        // Создаёт неоплаченный платёж на каждую рассчитанную дату.
         const payments = pending.dates.map((date) => ({ id: uniqueId(), ruleId: rule.id, amount: rule.amount, date, status: "unpaid", paidDate: null }));
         const next = { version: 1, rules: [...updated.rules, rule], payments: [...updated.payments, ...payments] };
         localStorage.setItem(OBLIGATION_KEY, JSON.stringify(next));
@@ -833,16 +936,19 @@ showGreeting();
     }
   });
 
+  // Показывает или скрывает ошибку хранения доходов.
   function incomeStorageError(message) {
     byId("income-storage-error").textContent = message;
     byId("income-storage-error").hidden = !message;
   }
 
+  // Загружает и проверяет доходы из хранилища.
   function loadIncomes() {
     try {
       const raw = localStorage.getItem(INCOME_KEY);
       const saved = raw === null ? { version: 1, records: [] } : JSON.parse(raw);
       const ids = new Set();
+      // Проверяет поля и уникальность сохранённых доходов.
       if (!saved || saved.version !== 1 || !Array.isArray(saved.records) || !saved.records.every((record) => {
         if (!record || typeof record.id !== "string" || !record.id || ids.has(record.id) ||
           typeof record.name !== "string" || !record.name.trim() || Array.from(record.name).length > 100 ||
@@ -860,13 +966,16 @@ showGreeting();
     }
   }
 
+  // Отмечает выбранный быстрый период доходов.
   function markIncomePeriod(period) {
     incomeActivePeriod = period;
+    // Обновляет состояние кнопок периодов доходов.
     document.querySelectorAll("[data-income-period]").forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.incomePeriod === period));
     });
   }
 
+  // Обновляет даты активного быстрого периода доходов.
   function updateIncomeDates(now = new Date()) {
     if (!incomeDateEdited) byId("income-date").value = localDate(now);
     if (!incomeActivePeriod || incomeActivePeriod === "all") return;
@@ -882,17 +991,21 @@ showGreeting();
     incomeEnd.value = last;
   }
 
+  // Показывает доходы, итог и состояние форм.
   function renderIncomes(now = new Date()) {
     renderFamilyMoney(now);
     updateIncomeDates(now);
     renderIncomeEdit();
     renderIncomeDelete();
+    // Обновляет доступность кнопок изменения доходов.
     document.querySelectorAll("[data-income-edit]").forEach((button) => {
       button.disabled = incomeWritePending || !incomesReadable;
     });
+    // Обновляет доступность кнопок удаления доходов.
     document.querySelectorAll("[data-income-delete]").forEach((button) => {
       button.disabled = incomeWritePending || !incomesReadable;
     });
+    // Блокирует поля нового дохода на время записи.
     incomeFields.forEach((id) => { byId(id).disabled = incomeWritePending; });
     byId("add-income").disabled = incomeWritePending || !incomesReadable;
     const date = byId("income-date").value;
@@ -902,12 +1015,14 @@ showGreeting();
       (incomeStart.value && incomeEnd.value && incomeStart.value > incomeEnd.value));
     byId("income-period-error").textContent = invalidPeriod ? "Проверьте период: дата «С» должна быть не позже даты «По»." : "";
     byId("income-period-error").hidden = !invalidPeriod;
+    // Отмечает неверные границы периода доходов.
     [incomeStart, incomeEnd].forEach((input) => input.setAttribute("aria-invalid", String(invalidPeriod)));
     byId("income-period-display").textContent = invalidPeriod ? "" : [
       incomeStart.value ? `С ${displayDate(incomeStart.value)}` : "",
       incomeEnd.value ? `По ${displayDate(incomeEnd.value)}` : ""
     ].filter(Boolean).join(" · ") || "Все даты";
     const available = incomesReadable && !invalidPeriod;
+    // Выбирает доходы за указанный период.
     const visible = available ? incomes.records.filter((record) =>
       (!incomeStart.value || record.date >= incomeStart.value) && (!incomeEnd.value || record.date <= incomeEnd.value)) : [];
     byId("income-total").textContent = available ? money(total(visible)) : "—";
@@ -918,6 +1033,7 @@ showGreeting();
     if (renderedIncomes === snapshot) return;
     renderedIncomes = snapshot;
     const fragment = document.createDocumentFragment();
+    // Создаёт строку истории доходов.
     visible.forEach((record) => {
       const row = document.createElement("li");
       row.className = "recent-expense md3-finance mt-4 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] gap-x-6 gap-y-2 rounded-lg border border-outline-variant bg-surface-container-high p-4 md:p-6 [&>*]:min-w-0 [&>*]:wrap-anywhere";
@@ -949,6 +1065,7 @@ showGreeting();
       edit.setAttribute("aria-controls", "income-edit-editor");
       edit.setAttribute("aria-label", `Изменить доход: ${record.name}, ${money(record.amount)}, ${displayDate(record.date)}`);
       edit.disabled = incomeWritePending;
+      // Открывает изменение выбранного дохода.
       edit.addEventListener("click", () => openIncomeEdit(record.id));
       actions.append(edit);
       const remove = document.createElement("button");
@@ -960,6 +1077,7 @@ showGreeting();
       remove.setAttribute("aria-controls", "income-delete-editor");
       remove.setAttribute("aria-label", `Удалить доход: ${record.name}, ${money(record.amount)}, ${displayDate(record.date)}`);
       remove.disabled = incomeWritePending;
+      // Открывает удаление выбранного дохода.
       remove.addEventListener("click", () => openIncomeDelete(record.id));
       actions.append(remove);
       row.append(actions);
@@ -968,18 +1086,23 @@ showGreeting();
     byId("income-list").replaceChildren(fragment);
   }
 
+  // Подключает кнопки быстрых периодов доходов.
   document.querySelectorAll("[data-income-period]").forEach((button) => {
+    // Выбирает быстрый период доходов и обновляет список.
     button.addEventListener("click", () => {
       markIncomePeriod(button.dataset.incomePeriod);
       if (incomeActivePeriod === "all") { incomeStart.value = ""; incomeEnd.value = ""; }
       renderIncomes();
     });
   });
+  // Подключает ручной выбор периода доходов и обновляет список после ввода.
   [incomeStart, incomeEnd].forEach((input) => input.addEventListener("input", () => {
     markIncomePeriod("");
     renderIncomes();
   }));
+  // Сохраняет признак ручного выбора даты дохода и обновляет форму.
   byId("income-date").addEventListener("input", () => { incomeDateEdited = true; renderIncomes(); });
+  // Проверяет и сохраняет новый доход.
   byId("income-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (incomeWritePending || !incomesReadable) return;
@@ -993,15 +1116,18 @@ showGreeting();
     fieldError("income-amount", amount === null ? "Введите положительную целую сумму до 9 007 199 254 740 991 ₸." : "");
     fieldError("income-date", validDate(date) ? "" : "Укажите корректную дату.");
     fieldError("income-comment", Array.from(comment).length > 1000 ? "Комментарий — не больше 1 000 символов." : "");
+    // Находит первое неверно заполненное поле нового дохода.
     const invalid = incomeFields.find((id) => byId(id).getAttribute("aria-invalid") === "true");
     if (invalid) { byId(invalid).focus(); return; }
     incomeWritePending = true;
     renderIncomes();
     try {
+      // Загружает свежие доходы и добавляет новую запись.
       const add = () => {
         loadIncomes();
         if (!incomesReadable) return;
         let id;
+        // Проверяет, занят ли идентификатор нового дохода.
         do { id = savingsId(); } while (incomes.records.some((record) => record.id === id));
         const next = { version: 1, records: [{ id, name, amount, date, comment }, ...incomes.records] };
         try {
@@ -1027,21 +1153,25 @@ showGreeting();
     }
   });
 
+  // Показывает или скрывает ошибку хранения накоплений.
   function savingsError(message) {
     byId("savings-error").textContent = message;
     byId("savings-error").hidden = !message;
   }
 
+  // Загружает и проверяет цели накоплений из хранилища.
   function loadSavings() {
     try {
       const raw = localStorage.getItem(SAVINGS_KEY);
       const saved = raw === null ? { version: 1, goals: [] } : JSON.parse(raw);
       const ids = new Set();
+      // Проверяет уникальность идентификатора накоплений.
       const uniqueId = (id) => {
         if (typeof id !== "string" || !id || ids.has(id)) return false;
         ids.add(id);
         return true;
       };
+      // Проверяет поля сохранённых целей накоплений.
       if (!saved || saved.version !== 1 || !Array.isArray(saved.goals) || !saved.goals.every((goal) =>
         goal && uniqueId(goal.id) && typeof goal.name === "string" && goal.name.trim().length > 0 &&
         Array.from(goal.name).length <= 100 && typeof goal.description === "string" &&
@@ -1059,8 +1189,10 @@ showGreeting();
     }
   }
 
+  // Проверяет операции накоплений и допустимость их остатков.
   function validSavingsOperations(operations, uniqueId) {
     let balance = 0n;
+    // Проверяет очередную операцию накопления и обновляет расчётный остаток.
     return operations.every((operation, index) => {
       if (!operation || !uniqueId(operation.id) ||
         !["initial", "deposit", "withdraw"].includes(operation.type) ||
@@ -1071,8 +1203,10 @@ showGreeting();
     });
   }
 
+  // Показывает цели накоплений и состояние их форм.
   function renderSavings(now) {
     renderFamilyMoney(now);
+    // Блокирует поля новой цели на время записи.
     goalFields.forEach((id) => { byId(id).disabled = savingsWritePending; });
     byId("create-goal").disabled = !savingsReadable || savingsWritePending;
     byId("save-goal").disabled = !savingsReadable || savingsWritePending;
@@ -1082,9 +1216,11 @@ showGreeting();
     byId("cancel-withdraw").disabled = savingsWritePending;
     byId("confirm-withdraw").disabled = savingsWritePending;
     byId("cancel-withdraw-confirm").disabled = savingsWritePending;
+    // Блокирует поля изменения цели на время записи.
     editFields.forEach((id) => { byId(id).disabled = savingsWritePending; });
     byId("cancel-edit").disabled = savingsWritePending;
     byId("cancel-delete-goal").disabled = savingsWritePending;
+    // Обновляет доступность действий с накоплениями.
     document.querySelectorAll("[data-savings-action]").forEach((button) => { button.disabled = savingsWritePending || !savingsReadable; });
     renderSavingsDetails();
     const state = byId("goals-state");
@@ -1096,6 +1232,7 @@ showGreeting();
     renderedSavings = snapshot;
     renderedSavingsDay = today;
     const fragment = document.createDocumentFragment();
+    // Создаёт карточку цели накопления.
     if (savingsReadable) savings.goals.forEach((goal) => {
       const balance = goalBalance(goal);
       const target = BigInt(goal.target);
@@ -1118,6 +1255,7 @@ showGreeting();
       }
       const values = document.createElement("dl");
       values.className = "goal-values md3-savings my-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-4 [&>div]:min-w-0 [&>div]:rounded-md [&>div]:border [&>div]:border-outline-variant [&>div]:bg-surface-container-high [&>div]:p-4 [&_dt]:min-w-0 [&_dt]:text-body-small [&_dt]:text-on-surface-variant [&_dt]:wrap-anywhere [&_dd]:mt-2 [&_dd]:mb-0 [&_dd]:ml-0 [&_dd]:min-w-0 [&_dd]:text-title [&_dd]:font-bold [&_dd]:tabular-nums [&_dd]:wrap-anywhere";
+      // Показывает целевую сумму, накопления и остаток цели.
       [["Целевая сумма", target], ["Накоплено", balance], ["Осталось", remaining]].forEach(([label, amount]) => {
         const pair = document.createElement("div");
         const name = document.createElement("dt");
@@ -1162,6 +1300,7 @@ showGreeting();
       }
       const actions = document.createElement("div");
       actions.className = "goal-actions md3-savings mt-6 flex flex-wrap gap-4 [&>button]:w-full md:[&>button]:w-auto md:[&>button]:shrink-0";
+      // Создаёт кнопки действий с целью накопления.
       [["deposit", "Пополнить"], ["withdraw", "Снять"], ["history", "История"], ["edit", "Изменить"], ["delete", "Удалить"]].forEach(([action, label]) => {
         const button = document.createElement("button");
         button.id = `${action}-${goal.id}`;
@@ -1172,6 +1311,7 @@ showGreeting();
         button.setAttribute("aria-label", `${label}: ${goal.name}`);
         button.disabled = savingsWritePending;
         button.className = "md3-savings md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant " + (action === "delete" ? "danger border-error bg-error-container text-on-error-container enabled:hover:bg-error enabled:hover:text-on-error" : "border-outline bg-surface text-on-surface enabled:hover:bg-surface-container-high enabled:hover:border-primary");
+        // Открывает выбранное действие с целью накопления.
         button.addEventListener("click", () => {
           if (!savingsReadable || savingsWritePending) return;
           renderSavings(new Date());
@@ -1215,7 +1355,9 @@ showGreeting();
 
   const goalFields = ["goal-name", "goal-description", "goal-target", "goal-initial", "goal-date"];
   const editFields = ["edit-name", "edit-description", "edit-target", "edit-date"];
+  // Обновляет подтверждения изменения и удаления целей.
   function renderGoalManagement() {
+    // Находит цель, открытую для изменения.
     const edited = savingsReadable ? savings.goals.find((goal) => goal.id === editGoalId) : null;
     if (editGoalId !== null) {
       if (savingsReadable && (!edited || JSON.stringify(edited) !== editSnapshot)) editConflict = true;
@@ -1225,6 +1367,7 @@ showGreeting();
         : editConflict ? "Цель изменилась в другой вкладке. Проверьте данные заново: откройте «Изменить» у актуальной цели." : "";
     }
     byId("save-edit").disabled = savingsWritePending || !edited || editConflict;
+    // Находит цель, выбранную для удаления.
     const deleted = savingsReadable ? savings.goals.find((goal) => goal.id === deleteGoalId) : null;
     if (deleteGoalId !== null) {
       if (savingsReadable && (!deleted || JSON.stringify(deleted) !== deleteSnapshot)) deleteConflict = true;
@@ -1238,9 +1381,11 @@ showGreeting();
     byId("confirm-delete-goal").disabled = savingsWritePending || !deleted || deleteConflict;
   }
 
+  // Открывает изменение или удаление выбранной цели.
   function openGoalManagement(action, id) {
     loadSavings();
     renderSavings(new Date());
+    // Находит цель для выбранного действия.
     const goal = savingsReadable ? savings.goals.find((item) => item.id === id) : null;
     if (!goal) {
       if (savingsReadable) savingsError("Цель уже удалена. Выберите другую цель.");
@@ -1250,6 +1395,7 @@ showGreeting();
       editGoalId = id;
       editSnapshot = JSON.stringify(goal);
       editConflict = false;
+      // Убирает ошибки полей изменения цели.
       editFields.forEach((field) => fieldError(field, ""));
       byId("edit-name").value = goal.name;
       byId("edit-description").value = goal.description;
@@ -1267,6 +1413,7 @@ showGreeting();
     (action === "edit" ? byId("edit-name") : byId("cancel-delete-goal")).focus();
   }
 
+  // Закрывает форму изменения цели и очищает её состояние.
   function closeGoalEdit() {
     const id = editGoalId;
     editGoalId = null;
@@ -1274,11 +1421,13 @@ showGreeting();
     editConflict = false;
     byId("edit-editor").hidden = true;
     byId("edit-form").reset();
+    // Убирает ошибки закрываемой формы изменения цели.
     editFields.forEach((field) => fieldError(field, ""));
     byId("edit-date-preview").textContent = "";
     return id;
   }
 
+  // Закрывает подтверждение удаления цели и очищает его состояние.
   function closeGoalDelete() {
     const id = deleteGoalId;
     deleteGoalId = null;
@@ -1288,16 +1437,20 @@ showGreeting();
     return id;
   }
 
+  // Обновляет отображение даты при изменении цели.
   byId("edit-date").addEventListener("input", () => {
     const value = byId("edit-date").value;
     byId("edit-date-preview").textContent = validDate(value) ? displayDate(value) : "";
   });
+  // Отменяет изменение цели и возвращает фокус на её кнопку.
   byId("cancel-edit").addEventListener("click", () => {
     if (!savingsWritePending) focusGoalAction("edit", closeGoalEdit());
   });
+  // Отменяет удаление цели и возвращает фокус на её кнопку.
   byId("cancel-delete-goal").addEventListener("click", () => {
     if (!savingsWritePending) focusGoalAction("delete", closeGoalDelete());
   });
+  // Проверяет и сохраняет изменения цели накопления.
   byId("edit-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (savingsWritePending || editGoalId === null || editConflict) return;
@@ -1317,10 +1470,12 @@ showGreeting();
     savingsWritePending = true;
     renderSavings(new Date());
     try {
+      // Проверяет актуальность цели и записывает её изменения.
       const edit = () => {
         loadSavings();
         renderGoalManagement();
         if (!savingsReadable || editConflict) return;
+        // Заменяет изменяемую цель в списке накоплений.
         const next = { ...savings, goals: savings.goals.map((goal) => goal.id === id ? { ...goal, name, description, target, date } : goal) };
         localStorage.setItem(SAVINGS_KEY, JSON.stringify(next));
         savings = next;
@@ -1338,6 +1493,7 @@ showGreeting();
       if (saved) focusGoalAction("edit", id);
     }
   });
+  // Сохраняет подтверждённое удаление цели накопления.
   byId("confirm-delete-goal").addEventListener("click", async () => {
     if (savingsWritePending || deleteGoalId === null || deleteConflict) return;
     byId("goal-status").textContent = "";
@@ -1346,10 +1502,12 @@ showGreeting();
     savingsWritePending = true;
     renderSavings(new Date());
     try {
+      // Проверяет актуальность цели и удаляет её из хранилища.
       const remove = () => {
         loadSavings();
         renderGoalManagement();
         if (!savingsReadable || deleteConflict) return;
+        // Оставляет все цели, кроме удаляемой.
         const next = { ...savings, goals: savings.goals.filter((goal) => goal.id !== id) };
         localStorage.setItem(SAVINGS_KEY, JSON.stringify(next));
         savings = next;
@@ -1376,22 +1534,29 @@ showGreeting();
     }
   });
 
+  // Создаёт случайный идентификатор из шестнадцатеричных цифр.
   function savingsId() {
+    // Преобразует случайное число в часть идентификатора.
     return Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(16).padStart(8, "0")).join("");
   }
 
+  // Вычисляет остаток цели по пополнениям и снятиям.
   function goalBalance(goal) {
+    // Прибавляет пополнение или вычитает снятие из остатка цели.
     return goal.operations.reduce((sum, operation) => sum + (operation.type === "withdraw" ? -BigInt(operation.amount) : BigInt(operation.amount)), 0n);
   }
 
+  // Форматирует сумму накоплений с учётом отрицательных значений.
   function savingsMoney(value) {
     return value < 0n ? `−${money(-value)}` : money(value);
   }
 
+  // Возвращает фокус на кнопку действия с целью.
   function focusGoalAction(action, id) {
     (byId(`${action}-${id}`) || byId("savings-heading")).focus();
   }
 
+  // Закрывает форму пополнения цели и очищает её состояние.
   function closeDeposit() {
     const id = depositGoalId;
     depositGoalId = null;
@@ -1401,7 +1566,9 @@ showGreeting();
     return id;
   }
 
+  // Показывает форму пополнения и историю операций цели.
   function renderSavingsDetails() {
+    // Находит цель, открытую для пополнения.
     const depositGoal = savingsReadable ? savings.goals.find((goal) => goal.id === depositGoalId) : null;
     byId("save-deposit").disabled = savingsWritePending || !depositGoal;
     if (depositGoalId !== null) {
@@ -1414,6 +1581,7 @@ showGreeting();
     renderWithdrawal();
     renderGoalManagement();
     if (historyGoalId !== null) {
+      // Находит цель, открытую для просмотра истории.
       const goal = savingsReadable ? savings.goals.find((item) => item.id === historyGoalId) : null;
       byId("history-goal-name").textContent = goal ? goal.name : "Цель недоступна";
       const state = byId("history-state");
@@ -1421,6 +1589,7 @@ showGreeting();
       state.textContent = !savingsReadable ? "Не удалось прочитать историю: —" : !goal ? "Цель удалена в другой вкладке" : "Операций пока нет";
       const fragment = document.createDocumentFragment();
       let balance = 0n;
+      // Создаёт строку операции в истории цели.
       const rows = goal ? goal.operations.map((operation) => {
         balance += operation.type === "withdraw" ? -BigInt(operation.amount) : BigInt(operation.amount);
         const row = document.createElement("li");
@@ -1441,21 +1610,25 @@ showGreeting();
         }
         return row;
       }) : [];
+      // Добавляет операции в историю от новых к старым.
       rows.reverse().forEach((row) => fragment.append(row));
       byId("history-list").replaceChildren(fragment);
     }
   }
 
   byId("deposit-amount").addEventListener("input", renderSavingsDetails);
+  // Отменяет пополнение цели и возвращает фокус на её кнопку.
   byId("cancel-deposit").addEventListener("click", () => {
     if (!savingsWritePending) focusGoalAction("deposit", closeDeposit());
   });
+  // Закрывает историю цели и возвращает фокус на её кнопку.
   byId("close-history").addEventListener("click", () => {
     const id = historyGoalId;
     historyGoalId = null;
     byId("goal-history").hidden = true;
     focusGoalAction("history", id);
   });
+  // Проверяет и сохраняет пополнение цели.
   byId("deposit-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (savingsWritePending || depositGoalId === null) return;
@@ -1468,10 +1641,13 @@ showGreeting();
     savingsWritePending = true;
     renderSavings(new Date());
     try {
+      // Загружает свежие накопления и записывает пополнение.
       const deposit = () => {
         loadSavings();
+        // Проверяет, существует ли пополняемая цель.
         if (!savingsReadable || !savings.goals.some((goal) => goal.id === id)) return;
         const operation = { id: savingsId(), type: "deposit", amount, date: localDate() };
+        // Добавляет операцию пополнения в выбранную цель.
         const next = { ...savings, goals: savings.goals.map((goal) => goal.id === id ? { ...goal, operations: [...goal.operations, operation] } : goal) };
         localStorage.setItem(SAVINGS_KEY, JSON.stringify(next));
         savings = next;
@@ -1489,7 +1665,9 @@ showGreeting();
       if (saved) focusGoalAction("deposit", id);
     }
   });
+  // Обновляет форму снятия и подтверждение превышения остатка.
   function renderWithdrawal() {
+    // Находит цель, открытую для снятия денег.
     const goal = savingsReadable ? savings.goals.find((item) => item.id === withdrawGoalId) : null;
     const amount = parseAmount(byId("withdraw-amount").value);
     if (withdrawConfirmation && (!goal || JSON.stringify(goal) !== withdrawConfirmation.goal || amount !== withdrawConfirmation.amount)) {
@@ -1512,6 +1690,7 @@ showGreeting();
     }
   }
 
+  // Закрывает форму снятия денег и очищает её состояние.
   function closeWithdrawal() {
     const id = withdrawGoalId;
     withdrawGoalId = null;
@@ -1524,13 +1703,16 @@ showGreeting();
     return id;
   }
 
+  // Сбрасывает подтверждение снятия после изменения суммы.
   byId("withdraw-amount").addEventListener("input", () => {
     withdrawNotice = "";
     renderWithdrawal();
   });
+  // Отменяет снятие и возвращает фокус на кнопку цели.
   byId("cancel-withdraw").addEventListener("click", () => {
     if (!savingsWritePending) focusGoalAction("withdraw", closeWithdrawal());
   });
+  // Отменяет подтверждение снятия сверх остатка.
   byId("cancel-withdraw-confirm").addEventListener("click", () => {
     if (savingsWritePending) return;
     withdrawConfirmation = null;
@@ -1538,12 +1720,15 @@ showGreeting();
     renderWithdrawal();
     byId("withdraw-amount").focus();
   });
+  // Проверяет снятие денег после отправки формы.
   byId("withdraw-form").addEventListener("submit", (event) => {
     event.preventDefault();
     if (!withdrawConfirmation) return changeWithdrawal(false);
   });
+  // Продолжает снятие после подтверждения превышения остатка.
   byId("confirm-withdraw").addEventListener("click", () => changeWithdrawal(true));
 
+  // Проверяет и сохраняет снятие денег с цели.
   async function changeWithdrawal(confirmed) {
     if (savingsWritePending || withdrawGoalId === null || (confirmed && !withdrawConfirmation)) return;
     byId("goal-status").textContent = "";
@@ -1558,9 +1743,11 @@ showGreeting();
     withdrawNotice = "";
     renderSavings(new Date());
     try {
+      // Загружает свежие накопления и записывает операцию снятия.
       const withdraw = () => {
         loadSavings();
         if (!savingsReadable) return;
+        // Находит цель для сохранения снятия денег.
         const goal = savings.goals.find((item) => item.id === id);
         if (!goal) return;
         if (confirmed && (withdrawConfirmation !== confirmation || JSON.stringify(goal) !== confirmation.goal || amount !== confirmation.amount)) {
@@ -1575,6 +1762,7 @@ showGreeting();
           return;
         }
         const operation = { id: savingsId(), type: "withdraw", amount, date: localDate(), confirmedNegative: balance < 0n };
+        // Добавляет операцию снятия в выбранную цель.
         const next = { ...savings, goals: savings.goals.map((item) => item.id === id ? { ...item, operations: [...item.operations, operation] } : item) };
         localStorage.setItem(SAVINGS_KEY, JSON.stringify(next));
         savings = next;
@@ -1596,14 +1784,17 @@ showGreeting();
     }
   }
 
+  // Закрывает форму новой цели и убирает ошибки полей.
   function closeGoalForm() {
     byId("goal-editor").hidden = true;
     byId("create-goal").setAttribute("aria-expanded", "false");
     byId("goal-form").reset();
+    // Убирает ошибки полей новой цели.
     goalFields.forEach((id) => fieldError(id, ""));
     byId("goal-date-preview").textContent = "";
     byId("create-goal").focus();
   }
+  // Открывает форму создания цели накопления.
   byId("create-goal").addEventListener("click", () => {
     if (!savingsReadable || savingsWritePending) return;
     renderSavings(new Date());
@@ -1612,14 +1803,17 @@ showGreeting();
     byId("create-goal").setAttribute("aria-expanded", "true");
     byId("goal-name").focus();
   });
+  // Отменяет создание цели и возвращает фокус на кнопку.
   byId("cancel-goal").addEventListener("click", () => {
     if (!savingsWritePending) closeGoalForm();
   });
+  // Обновляет отображение даты новой цели.
   byId("goal-date").addEventListener("input", () => {
     const value = byId("goal-date").value;
     byId("goal-date-preview").textContent = validDate(value) ? displayDate(value) : "";
   });
 
+  // Проверяет и сохраняет новую цель накопления.
   byId("goal-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (savingsWritePending || byId("goal-editor").hidden) return;
@@ -1639,6 +1833,7 @@ showGreeting();
     if (invalid) { invalid.focus(); return; }
     savingsWritePending = true;
     renderSavings(new Date());
+    // Загружает свежие накопления и записывает новую цель.
     const create = () => {
       loadSavings();
       if (!savingsReadable) return;
@@ -1662,16 +1857,19 @@ showGreeting();
     }
   });
 
+  // Возвращает дату в формате YYYY-MM-DD по местному времени.
   function localDate(date = new Date()) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   }
 
+  // Проверяет существование даты в формате YYYY-MM-DD.
   function validDate(value) {
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000")) return false;
     const date = new Date(`${value}T12:00:00`);
     return Number.isFinite(date.getTime()) && localDate(date) === value;
   }
 
+  // Преобразует введённую сумму в положительное целое число или возвращает null.
   function parseAmount(value) {
     const normalized = value.trim().replace(/[ \u00a0\u202f]/g, "");
     if (!/^\d+$/.test(normalized)) return null;
@@ -1679,52 +1877,65 @@ showGreeting();
     return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
   }
 
+  // Форматирует сумму в тенге с пробелами между тысячами.
   function money(value) {
     return `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ₸`;
   }
 
+  // Складывает суммы записей с точностью целых чисел.
   function total(records) {
+    // Прибавляет сумму очередной записи к итогу.
     return records.reduce((sum, record) => sum + BigInt(record.amount), 0n);
   }
 
+  // Преобразует дату в формат ДД.ММ.ГГГГ для отображения.
   function displayDate(value) {
     return value.split("-").reverse().join(".");
   }
 
+  // Показывает или скрывает ошибку указанного поля.
   function fieldError(id, message) {
     byId(id).setAttribute("aria-invalid", String(Boolean(message)));
     byId(`${id}-error`).textContent = message;
     byId(`${id}-error`).hidden = !message;
   }
 
+  // Показывает или скрывает ошибку хранения расходов.
   function storageError(message) {
     byId("storage-error").textContent = message;
     byId("storage-error").hidden = !message;
   }
 
+  // Показывает или скрывает ошибку бюджета.
   function budgetError(message) {
     byId("budget-error").textContent = message;
     byId("budget-error").hidden = !message;
   }
 
+  // Проверяет сохранённые месячные лимиты статей.
   function validLimits(saved) {
     return saved && typeof saved === "object" && !Array.isArray(saved) &&
+      // Проверяет формат месяца и структуру его лимитов.
       Object.entries(saved).every(([month, limits]) =>
         /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month) && limits &&
         typeof limits === "object" && !Array.isArray(limits) &&
+        // Проверяет название статьи и положительную целую сумму лимита.
         Object.entries(limits).every(([name, amount]) => name.trim().length > 0 &&
           Number.isSafeInteger(amount) && amount > 0));
   }
 
+  // Проверяет поля сохранённой траты.
   function validExpense(item) {
     return item && Number.isSafeInteger(item.amount) && item.amount > 0 &&
       typeof item.category === "string" && validDate(item.date) && typeof item.comment === "string";
   }
 
+  // Проверяет структуру статей, трат и их взаимные ссылки.
   function validateDaily(saved) {
     if (!saved || saved.version !== 1 || !Array.isArray(saved.articles) ||
         !Array.isArray(saved.expenses) || !validLimits(saved.legacyBudgets)) throw new Error("Invalid daily data");
     const ids = new Set();
+    // Проверяет поля и уникальность идентификатора статьи.
     saved.articles.forEach((article) => {
       // Imported names are preserved exactly, even when longer than the new input limit.
       if (!article || typeof article.id !== "string" || !article.id || ids.has(article.id) ||
@@ -1735,29 +1946,37 @@ showGreeting();
       }
       ids.add(article.id);
     });
+    // Проверяет траты и наличие их статей.
     if (!saved.expenses.every((item) => validExpense(item) && ids.has(item.category))) {
       throw new Error("Invalid expense reference");
     }
     return saved;
   }
 
+  // Переносит прежние расходы и бюджеты в общее хранилище.
   function migrateDaily() {
     const expenseRaw = localStorage.getItem(STORAGE_KEY);
     const budgetRaw = localStorage.getItem(BUDGET_KEY);
     const oldExpenses = expenseRaw === null ? [] : JSON.parse(expenseRaw);
     const oldBudgets = budgetRaw === null ? {} : JSON.parse(budgetRaw);
+    // Проверяет прежние траты перед переносом.
     if (!Array.isArray(oldExpenses) || !oldExpenses.every((item) => validExpense(item) && item.category.trim()) ||
         !validLimits(oldBudgets)) throw new Error("Invalid legacy data");
+    // Собирает названия статей из прежних трат.
     const names = new Set(oldExpenses.map((item) => item.category));
+    // Собирает названия статей из прежних бюджетов.
     Object.values(oldBudgets).forEach((limits) => Object.keys(limits).forEach((name) => names.add(name)));
     const month = localDate().slice(0, 7);
+    // Создаёт статьи из прежних названий и лимитов.
     const articles = [...names].map((name, index) => ({
       id: `imported-${index + 1}`, name, period: "month", archived: false,
       limit: Object.hasOwn(oldBudgets[month] || {}, name) ? oldBudgets[month][name] : null
     }));
+    // Связывает названия перенесённых статей с идентификаторами.
     const ids = new Map(articles.map((article) => [article.name, article.id]));
     const next = validateDaily({
       version: 1, articles,
+      // Заменяет названия статей в прежних тратах их идентификаторами.
       expenses: oldExpenses.map((item) => ({ ...item, category: ids.get(item.category) })),
       legacyBudgets: oldBudgets
     });
@@ -1766,9 +1985,11 @@ showGreeting();
     return next;
   }
 
+  // Применяет загруженные статьи и траты к состоянию страницы.
   function applyDaily(saved, raw) {
     daily = saved;
     expenses = saved.expenses;
+    // Получает идентификаторы загруженных статей.
     categories = saved.articles.map((article) => article.id);
     savedSnapshot = raw;
     storageReadable = true;
@@ -1777,6 +1998,7 @@ showGreeting();
     budgetError("");
   }
 
+  // Проверяет и сохраняет статьи и траты одной записью.
   function saveDaily(next) {
     validateDaily(next);
     const raw = JSON.stringify(next);
@@ -1784,6 +2006,7 @@ showGreeting();
     applyDaily(next, raw);
   }
 
+  // Загружает статьи и траты, при необходимости перенося прежние данные.
   function load(allowMigration = false) {
     try {
       const raw = localStorage.getItem(DAILY_KEY);
@@ -1799,14 +2022,17 @@ showGreeting();
     }
   }
 
+  // Проверяет заполнение и уникальность названия статьи.
   function articleNameError(name, exceptId = null) {
     if (!name || Array.from(name).length > 100) return "Введите название от 1 до 100 символов.";
+    // Проверяет совпадение названия с другими статьями без учёта регистра.
     if (daily.articles.some((article) => article.id !== exceptId && article.name.trim().toLocaleLowerCase("ru-RU") === name.toLocaleLowerCase("ru-RU"))) {
       return "Такая статья уже есть. Выберите другое название или восстановите статью из архива.";
     }
     return "";
   }
 
+  // Закрывает редактор статьи и очищает его состояние.
   function closeArticleEditor() {
     const id = editArticleId;
     editArticleId = null;
@@ -1821,7 +2047,9 @@ showGreeting();
     (byId(`article-edit-${id}`) || byId("create-article")).focus();
   }
 
+  // Обновляет редактор статьи и предупреждение о конфликте.
   function renderArticleEditorState() {
+    // Находит статью, открытую для изменения.
     const article = daily.articles.find((item) => item.id === editArticleId);
     if (editArticleId !== null && storageReadable && (!article || JSON.stringify(article) !== editArticleSnapshot)) {
       editArticleConflict = true;
@@ -1833,9 +2061,11 @@ showGreeting();
     byId("save-article").disabled = !storageReadable || editArticleConflict;
   }
 
+  // Открывает редактор выбранной статьи бюджета.
   function openArticleEdit(id) {
     if (expenseWritePending) return;
     load();
+    // Находит выбранную статью для заполнения редактора.
     const article = storageReadable && daily.articles.find((item) => item.id === id);
     if (!article) { render(); return; }
     articleAction = null;
@@ -1857,10 +2087,13 @@ showGreeting();
     byId("article-name").focus();
   }
 
+  // Возвращает предупреждение, мешающее действию со статьёй.
   function articleActionMessage(action) {
+    // Находит статью для проверки доступности действия.
     const article = daily.articles.find((item) => item.id === action.id);
     if (!storageReadable) return "Статьи недоступны. Попробуйте обновить страницу.";
     if (!article || JSON.stringify(article) !== action.snapshot) action.conflict = true;
+    // Проверяет наличие трат перед удалением статьи.
     if (action.type === "delete" && expenses.some((item) => item.category === action.id)) {
       action.conflict = true;
       return "У статьи есть траты. Удаление недоступно; используйте архив.";
@@ -1868,6 +2101,7 @@ showGreeting();
     return action.conflict ? "Статья изменена или удалена в другой вкладке. Отмените действие и откройте статью заново." : "";
   }
 
+  // Обновляет подтверждение действия со статьёй.
   function renderArticleAction() {
     byId("article-action").hidden = articleAction === null;
     if (!articleAction) return;
@@ -1877,9 +2111,11 @@ showGreeting();
     byId("confirm-article-action").disabled = Boolean(message);
   }
 
+  // Открывает подтверждение удаления, архивации или восстановления статьи.
   function openArticleAction(id, type) {
     if (expenseWritePending) return;
     load();
+    // Находит статью для подтверждения выбранного действия.
     const article = storageReadable && daily.articles.find((item) => item.id === id);
     if (!article) { render(); return; }
     const action = { id, type, snapshot: JSON.stringify(article), conflict: false };
@@ -1889,6 +2125,7 @@ showGreeting();
       void commitArticleAction(action);
       return;
     }
+    // Проверяет наличие трат перед показом удаления статьи.
     if (type === "delete" && expenses.some((item) => item.category === id)) { render(); return; }
     closeArticleEditor();
     articleAction = action;
@@ -1903,9 +2140,11 @@ showGreeting();
     byId("cancel-article-action").focus();
   }
 
+  // Сохраняет подтверждённое действие со статьёй.
   async function commitArticleAction(action) {
     if (expenseWritePending) return;
     byId("article-status").textContent = "";
+    // Проверяет свежие данные и записывает действие со статьёй.
     await changeExpenses(() => {
       load();
       const message = articleActionMessage(action);
@@ -1915,7 +2154,9 @@ showGreeting();
         render();
         return;
       }
+      // Исключает удаляемую статью из списка.
       const articles = action.type === "delete" ? daily.articles.filter((item) => item.id !== action.id)
+        // Меняет признак архивации выбранной статьи.
         : daily.articles.map((item) => item.id === action.id ? { ...item, archived: action.type === "archive" } : item);
       try {
         saveDaily({ ...daily, articles });
@@ -1931,9 +2172,11 @@ showGreeting();
     });
   }
 
+  // Выполняет подтверждённое действие со статьёй.
   byId("confirm-article-action").addEventListener("click", () => {
     if (articleAction) void commitArticleAction(articleAction);
   });
+  // Отменяет действие со статьёй и возвращает фокус на её кнопку.
   byId("cancel-article-action").addEventListener("click", () => {
     if (expenseWritePending) return;
     const id = articleAction?.id;
@@ -1942,7 +2185,9 @@ showGreeting();
     (byId(`article-edit-${id}`) || byId("create-article")).focus();
   });
 
+  // Подключает кнопки создания статьи бюджета.
   document.querySelectorAll("[data-create-article]").forEach((button) => {
+    // Открывает пустой редактор новой статьи.
     button.addEventListener("click", () => {
       if (expenseWritePending) return;
       if (editArticleId !== null) closeArticleEditor();
@@ -1956,9 +2201,11 @@ showGreeting();
       byId("article-name").focus();
     });
   });
+  // Отменяет редактирование статьи и возвращает фокус.
   byId("cancel-article").addEventListener("click", () => {
     if (!expenseWritePending) closeArticleEditor();
   });
+  // Проверяет и сохраняет новую или изменённую статью.
   byId("article-editor").addEventListener("submit", (event) => {
     event.preventDefault();
     if (expenseWritePending) return;
@@ -1977,6 +2224,7 @@ showGreeting();
     const enteredName = byId("article-name").value;
     const enteredAmount = byId("article-amount").value;
     byId("article-status").textContent = "";
+    // Проверяет свежие данные и записывает статью бюджета.
     void changeExpenses(() => {
       load();
       if (!storageReadable) { render(); return; }
@@ -1986,8 +2234,10 @@ showGreeting();
       fieldError("article-name", error);
       if (error) { byId("article-name").focus(); render(); return; }
       let id = editingId;
+      // Проверяет, занят ли идентификатор новой статьи.
       if (id === null) do { id = savingsId(); } while (daily.articles.some((article) => article.id === id));
       const articles = editingId === null ? [...daily.articles, { id, name, limit: amount, period, archived: false }]
+        // Заменяет название, лимит и период изменяемой статьи.
         : daily.articles.map((article) => article.id === id ? { ...article, name, limit: amount, period } : article);
       try {
         saveDaily({ ...daily, articles });
@@ -1999,6 +2249,7 @@ showGreeting();
       if (byId("article-name").value === enteredName && byId("article-amount").value === enteredAmount && byId("article-period").value === period) {
         closeArticleEditor();
       } else if (editingId !== null) {
+        // Находит сохранённую статью для обновления снимка редактора.
         editArticleSnapshot = JSON.stringify(daily.articles.find((article) => article.id === editingId));
       }
       render();
@@ -2009,12 +2260,16 @@ showGreeting();
   });
 
   let renderedArticleChoices = "";
+  // Обновляет варианты активных статей в форме траты.
   function renderArticleChoices() {
+    // Выбирает статьи, доступные для новых трат.
     const active = storageReadable ? daily.articles.filter((article) => !article.archived) : [];
+    // Получает идентификаторы и названия для сравнения списка статей.
     const signature = JSON.stringify(active.map(({ id, name }) => [id, name]));
     const select = byId("category");
     if (signature !== renderedArticleChoices) {
       const previous = select.value;
+      // Создаёт вариант выбора активной статьи.
       const options = active.map((article) => {
         const option = document.createElement("option");
         option.value = article.id;
@@ -2027,6 +2282,7 @@ showGreeting();
       placeholder.hidden = true;
       if (options.length) options[0].defaultSelected = true;
       select.replaceChildren(placeholder, ...options);
+      // Проверяет доступность ранее выбранной статьи.
       if (active.some((article) => article.id === previous)) select.value = previous;
       else if (previous) select.value = "";
       renderedArticleChoices = signature;
@@ -2044,6 +2300,7 @@ showGreeting();
 
   let renderedArticleCards = "";
 
+  // Рассчитывает границы текущих месяца и недели по местному времени.
   function budgetCalendar(now) {
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1, 12);
     const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 12);
@@ -2054,6 +2311,7 @@ showGreeting();
     return { monthStart, monthEnd, weekStart, weekEnd };
   }
 
+  // Рассчитывает план статьи на день с распределением остатка тенге.
   function articleDayPlan(article, date) {
     if (article.limit === null || article.archived) return null;
     const days = article.period === "week" ? 7 : new Date(date.getFullYear(), date.getMonth() + 1, 0, 12).getDate();
@@ -2062,6 +2320,7 @@ showGreeting();
     return limit / BigInt(days) + (BigInt(index) < limit % BigInt(days) ? 1n : 0n);
   }
 
+  // Складывает дневные планы статьи за указанный период.
   function articlePlanBetween(article, first, last) {
     if (article.limit === null || article.archived) return null;
     let sum = 0n;
@@ -2072,11 +2331,14 @@ showGreeting();
     return sum;
   }
 
+  // Рассчитывает общий план бюджета на текущий месяц.
   function monthBudgetPlan(now) {
     const { monthStart, monthEnd } = budgetCalendar(now);
+    // Прибавляет месячный план очередной статьи к общему плану.
     return daily.articles.reduce((sum, article) => sum + (articlePlanBetween(article, monthStart, monthEnd) ?? 0n), 0n);
   }
 
+  // Рассчитывает лимит, траты, остаток и планы статьи за её период.
   function articleBudget(article, now, calendar) {
     const weekly = article.period === "week";
     const start = localDate(weekly ? calendar.weekStart : calendar.monthStart);
@@ -2084,6 +2346,7 @@ showGreeting();
     const weekStart = weekly || calendar.weekStart >= calendar.monthStart ? calendar.weekStart : calendar.monthStart;
     const weekEnd = weekly || calendar.weekEnd <= calendar.monthEnd ? calendar.weekEnd : calendar.monthEnd;
     const limit = article.limit === null || article.archived ? null : BigInt(article.limit);
+    // Выбирает траты статьи за расчётный период.
     const spent = storageReadable ? total(expenses.filter((item) => item.category === article.id && item.date >= start && item.date <= end)) : null;
     return {
       start, end, weekStart: localDate(weekStart), weekEnd: localDate(weekEnd),
@@ -2094,19 +2357,23 @@ showGreeting();
     };
   }
 
+  // Форматирует сумму бюджета или показывает прочерк при отсутствии данных.
   function budgetMoney(value) {
     return value === null ? "—" : savingsMoney(value);
   }
 
+  // Показывает бюджет, лимиты и планы статей.
   function renderBudget(now) {
     const month = localDate(now).slice(0, 7);
     const calendar = budgetCalendar(now);
+    // Связывает статьи с рассчитанными показателями бюджета.
     const articleTotals = new Map(daily.articles.map((article) => [article.id, articleBudget(article, now, calendar)]));
     renderArticleChoices();
     const cardSignature = JSON.stringify(daily.articles);
     if (renderedArticleCards !== cardSignature) {
       const fragment = document.createDocumentFragment();
       const archive = document.createDocumentFragment();
+      // Создаёт карточку статьи бюджета.
       categories.forEach((category, index) => {
         const article = daily.articles[index];
         const row = document.createElement("section");
@@ -2117,6 +2384,7 @@ showGreeting();
         heading.textContent = categoryName(category);
         row.setAttribute("aria-labelledby", heading.id);
         row.append(heading);
+        // Создаёт элементы показателей статьи бюджета.
         [["period", "budget-note"], ["limit", "budget-limit"], ["spent", "budget-amount"], ["remaining", "budget-amount"], ["day-plan", "budget-amount"], ["week-plan", "budget-amount"], ["warning", "budget-warning"]].forEach(([key, className]) => {
           const text = document.createElement("p");
           text.id = `budget-${key}-${index}`;
@@ -2130,6 +2398,7 @@ showGreeting();
         });
         const controls = document.createElement("div");
         controls.className = "budget-controls md3-budget mt-4 flex flex-wrap items-end gap-4 [&>button]:w-full md:[&>button]:w-auto md:[&>button]:shrink-0 min-w-0 [&>*]:min-w-0 [&>*]:wrap-anywhere";
+        // Создаёт кнопки изменения, архивации и удаления статьи.
         [["edit", "Изменить"], [article.archived ? "restore" : "archive", article.archived ? "Восстановить" : "В архив"], ["delete", "Удалить"]].forEach(([action, label]) => {
           const button = document.createElement("button");
           button.className = "md3-budget md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border px-4 py-2 font-sans text-body font-semibold leading-normal wrap-anywhere cursor-pointer enabled:active:shadow-level-2 disabled:cursor-not-allowed disabled:shadow-level-0 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant" + " " + (action === "delete" ? "border-error bg-error-container text-on-error-container enabled:hover:bg-error enabled:hover:text-on-error" : "border-outline bg-surface text-on-surface enabled:hover:bg-surface-container-high enabled:hover:border-primary");
@@ -2137,6 +2406,7 @@ showGreeting();
           button.id = `article-${action}-${category}`;
           button.textContent = label;
           button.setAttribute("aria-label", `${label}: «${article.name}»`);
+          // Открывает выбранное действие со статьёй бюджета.
           button.addEventListener("click", () => action === "edit" ? openArticleEdit(category) : openArticleAction(category, action));
           if (action === "delete") button.setAttribute("aria-describedby", `article-delete-hint-${category}`);
           controls.append(button);
@@ -2151,27 +2421,34 @@ showGreeting();
       byId("archived-articles").replaceChildren(archive);
       renderedArticleCards = cardSignature;
     }
+    // Проверяет наличие архивных статей для показа архива.
     byId("article-archive").hidden = !daily.articles.some((article) => article.archived);
     byId("budget-month").textContent = now.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
     byId("month-label").textContent = byId("budget-month").textContent;
+    // Создаёт нулевые итоги трат по статьям.
     const spentByCategory = new Map(categories.map((category) => [category, 0n]));
+    // Суммирует траты текущего месяца по статьям.
     if (storageReadable) expenses.forEach((item) => {
       if (item.date.startsWith(`${month}-`)) spentByCategory.set(item.category, spentByCategory.get(item.category) + BigInt(item.amount));
     });
     byId("budget-expenses-error").textContent = storageReadable ? "" : "Не удалось прочитать траты. Потраченные суммы и остатки пока недоступны.";
     byId("budget-expenses-error").hidden = storageReadable;
+    // Выбирает показатели статей с заданными лимитами.
     const limits = [...articleTotals.values()].filter((stats) => stats.limit !== null);
     const budgetTotal = monthBudgetPlan(now);
+    // Складывает месячные траты по статьям.
     const spentTotal = [...spentByCategory.values()].reduce((sum, amount) => sum + amount, 0n);
     const remainingTotal = storageReadable && budgetsReadable && limits.length ? budgetTotal - spentTotal : null;
     byId("budget-total").textContent = !budgetsReadable ? "—" : limits.length ? money(budgetTotal) : "Не задан";
     byId("budget-spent").textContent = storageReadable ? money(spentTotal) : "—";
     byId("budget-remaining").textContent = remainingTotal === null ? "—" : remainingTotal < 0n ? `−${money(-remainingTotal)}` : money(remainingTotal);
+    // Подсчитывает активные статьи для подписи количества лимитов.
     byId("budget-limit-count").textContent = `Лимиты заданы: ${budgetsReadable ? limits.length : "—"} из ${daily.articles.filter((article) => !article.archived).length}`;
     const totalWarning = byId("budget-warning");
     const totalWarningText = remainingTotal !== null && remainingTotal < 0n ? `Перерасход бюджета: ${money(-remainingTotal)}` : "";
     if (totalWarning.textContent !== totalWarningText) totalWarning.textContent = totalWarningText;
     totalWarning.hidden = !totalWarningText;
+    // Обновляет показатели и доступность действий каждой статьи.
     categories.forEach((category, index) => {
       const article = daily.articles[index];
       const stats = articleTotals.get(category);
@@ -2188,6 +2465,7 @@ showGreeting();
       const warning = byId(`budget-warning-${index}`);
       warning.textContent = remaining !== null && remaining < 0n ? `Перерасход: ${money(-remaining)}` : "";
       warning.hidden = !warning.textContent;
+      // Проверяет наличие трат у статьи.
       const hasExpenses = expenses.some((item) => item.category === category);
       byId(`article-edit-${category}`).disabled = !storageReadable;
       byId(`article-${article.archived ? "restore" : "archive"}-${category}`).disabled = !storageReadable;
@@ -2202,12 +2480,15 @@ showGreeting();
     renderRecentExpenses(month);
   }
 
+  // Показывает пять последних трат выбранного месяца.
   function renderRecentExpenses(month) {
+    // Выбирает траты указанного месяца.
     const recent = storageReadable ? expenses.filter((item) => item.date.startsWith(`${month}-`)).slice(0, 5) : [];
     const state = byId("recent-state");
     state.textContent = storageReadable ? "В этом месяце трат пока нет" : "Не удалось прочитать траты. Последние записи пока недоступны.";
     state.hidden = storageReadable && recent.length > 0;
     const fragment = document.createDocumentFragment();
+    // Создаёт строку последней траты в обзоре.
     recent.forEach((item) => {
       const row = document.createElement("li");
       row.className = "recent-expense grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] gap-x-6 gap-y-2 border-t border-outline-variant py-4 [&>*]:min-w-0 [&>*]:wrap-anywhere md3-overview";
@@ -2233,6 +2514,7 @@ showGreeting();
     byId("recent-expenses").replaceChildren(fragment);
   }
 
+  // Выбирает постоянный цвет диаграммы по идентификатору статьи.
   function categoryChartColor(id) {
     // Цвет зависит от постоянного id, а не от места статьи в списке.
     const colors = ["--color-chart-pink", "--color-chart-purple", "--color-chart-blue", "--color-chart-amber"];
@@ -2241,16 +2523,20 @@ showGreeting();
     return `var(${colors[hash % colors.length]})`;
   }
 
+  // Показывает дневной остаток и диаграммы расходов в обзоре.
   function renderOverviewAnalytics(now, month, spentByCategory, spentTotal) {
     const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const dailyTotals = Array(daysInMonth).fill(0n);
     if (storageReadable) {
+      // Складывает траты выбранного месяца по дням.
       expenses.forEach((item) => {
         if (item.date.startsWith(`${month}-`)) dailyTotals[Number(item.date.slice(8)) - 1] += BigInt(item.amount);
       });
     }
     const today = localDate(now);
+    // Рассчитывает дневные планы статей и оставляет заданные значения.
     const dayPlans = budgetsReadable ? daily.articles.map((article) => articleDayPlan(article, now)).filter((plan) => plan !== null) : null;
+    // Складывает заданные дневные планы статей.
     const dayPlan = dayPlans?.length ? dayPlans.reduce((sum, plan) => sum + plan, 0n) : null;
     const todaySpent = storageReadable ? dailyTotals[now.getDate() - 1] : null;
     const todayTime = document.createElement("time");
@@ -2263,6 +2549,7 @@ showGreeting();
     const remainingText = canCompare && todaySpent <= dayPlan ? `Осталось на сегодня: ${money(dayPlan - todaySpent)}` : "";
     const warningText = canCompare && todaySpent > dayPlan
       ? `Выше дневного ориентира на ${money(todaySpent - dayPlan)}. Это превышение за день. Остаток месяца показан в бюджете по лимитам.` : "";
+    // Обновляет текст дневного остатка и предупреждения.
     [["daily-remaining", remainingText], ["daily-warning", warningText]].forEach(([id, text]) => {
       const element = byId(id);
       if (element.textContent !== text) element.textContent = text;
@@ -2273,6 +2560,7 @@ showGreeting();
       : dayPlan === null ? "Задайте активные лимиты в бюджете, чтобы видеть дневной ориентир."
         : "Ориентир — по активным лимитам. Потрачено — по всем обычным тратам. Превышение не уменьшает ориентир следующего дня.";
     byId("daily-set-budget").hidden = !budgetsReadable || dayPlan !== null;
+    // Находит наибольшую дневную сумму расходов.
     const maximum = dailyTotals.reduce((max, amount) => amount > max ? amount : max, 0n);
     const state = byId("daily-state");
     state.textContent = storageReadable ? "В этом месяце трат пока нет" : "Не удалось прочитать траты. Динамика пока недоступна.";
@@ -2281,6 +2569,7 @@ showGreeting();
     byId("daily-scale").textContent = storageReadable ? `Максимум за день: ${money(maximum)}` : "";
     const chart = document.createDocumentFragment();
     const dates = document.createDocumentFragment();
+    // Создаёт столбец диаграммы расходов за день.
     dailyTotals.forEach((amount, index) => {
       const day = index + 1;
       const date = `${month}-${String(day).padStart(2, "0")}`;
@@ -2321,6 +2610,7 @@ showGreeting();
     let accumulated = 0n;
     let previousEnd = 0;
     const categoryRows = document.createDocumentFragment();
+    // Создаёт элемент диаграммы расходов по статье.
     categories.forEach((category) => {
       const row = document.createElement("div");
       const color = categoryChartColor(category);
@@ -2363,13 +2653,16 @@ showGreeting();
     byId("month-category-totals").replaceChildren(categoryRows);
   }
 
+  // Показывает месячные итоги и показатели статей в обзоре.
   function renderOverviewBudget(month, articleTotals, budgetTotal, spentTotal, remainingTotal, limitCount) {
     byId("month-total").textContent = storageReadable ? money(spentTotal) : "—";
     byId("expenses-month-total").textContent = byId("month-total").textContent;
     byId("overview-budget-total").textContent = !budgetsReadable ? "—" : limitCount ? money(budgetTotal) : "Не задан";
     byId("overview-remaining").textContent = remainingTotal === null ? "—" : remainingTotal < 0n ? `−${money(-remainingTotal)}` : money(remainingTotal);
     byId("overview-remaining").classList.toggle("is-over-budget", remainingTotal !== null && remainingTotal < 0n);
+    // Подсчитывает траты выбранного месяца.
     byId("overview-expense-count").textContent = storageReadable ? String(expenses.filter((item) => item.date.startsWith(`${month}-`)).length) : "—";
+    // Подсчитывает активные статьи для подписи лимитов в обзоре.
     byId("overview-limit-count").textContent = `Лимиты: ${budgetsReadable ? limitCount : "—"} из ${daily.articles.filter((article) => !article.archived).length}`;
     byId("overview-budget-note").textContent = !budgetsReadable ? "Лимиты недоступны. Бюджет и остатки пока неизвестны." : !limitCount
       ? "Задайте лимиты в разделе «Бюджет», чтобы видеть остатки."
@@ -2379,6 +2672,7 @@ showGreeting();
     if (warning.textContent !== warningText) warning.textContent = warningText;
     warning.hidden = !warningText;
     const fragment = document.createDocumentFragment();
+    // Создаёт строку показателей статьи в обзоре.
     categories.forEach((category, index) => {
       if (daily.articles[index].archived) return;
       const row = document.createElement("section");
@@ -2402,6 +2696,7 @@ showGreeting();
         ["Лимит", !budgetsReadable ? "—" : limit === null ? "Не задан" : money(limit)],
         ["Осталось", remaining === null ? "—" : remaining < 0n ? `−${money(-remaining)}` : money(remaining)]
       ];
+      // Добавляет подпись и значение показателя статьи.
       values.forEach(([label, value]) => {
         const pair = document.createElement("div");
         const name = document.createElement("dt");
@@ -2431,6 +2726,7 @@ showGreeting();
     byId("overview-budget-categories").replaceChildren(fragment);
   }
 
+  // Обновляет разделы страницы и список трат за выбранный период.
   function render(now = new Date(), synchronizeSchedule = true) {
     if (synchronizeSchedule) void synchronizeObligationSchedule(now);
     renderObligations(now);
@@ -2444,13 +2740,17 @@ showGreeting();
     byId("period-error").hidden = !invalidPeriod;
     start.setAttribute("aria-invalid", String(Boolean(invalidPeriod)));
     end.setAttribute("aria-invalid", String(Boolean(invalidPeriod)));
+    // Выбирает траты между указанными границами периода.
     const visible = invalidPeriod || !storageReadable ? [] : expenses.filter((item) => (!start.value || item.date >= start.value) && (!end.value || item.date <= end.value));
     if (!visible.includes(selectedExpense)) selectedExpense = null;
     byId("delete-expense").disabled = !selectedExpense || !storageReadable;
     byId("period-total").textContent = invalidPeriod || !storageReadable ? "—" : money(total(visible));
+    // Создаёт нулевые итоги выбранного периода по статьям.
     const categoryTotals = new Map(categories.map((category) => [category, 0n]));
+    // Прибавляет сумму траты к итогу её статьи.
     visible.forEach((item) => categoryTotals.set(item.category, categoryTotals.get(item.category) + BigInt(item.amount)));
     const categoryFragment = document.createDocumentFragment();
+    // Создаёт строку итогов выбранного периода по статье.
     categories.forEach((category) => {
       const row = document.createElement("div");
       row.className = "md3-expenses grid grid-cols-1 gap-x-6 gap-y-2 border-t border-outline-variant py-4 md:grid-cols-2";
@@ -2468,10 +2768,13 @@ showGreeting();
     byId("empty-state").hidden = !storageReadable || visible.length > 0 || Boolean(invalidPeriod);
     byId("empty-state").textContent = expenses.length ? "За этот период трат нет" : "Пока нет трат";
     // Keep the actual controls (and keyboard focus) while the list is unchanged.
+    // Получает идентификаторы и названия статей для сравнения списка трат.
     const expenseNames = JSON.stringify(daily.articles.map(({ id, name }) => [id, name]));
     if (renderedExpenseNames === expenseNames && renderedStorageReadable === storageReadable && renderedSelection === selectedExpense &&
+      // Проверяет, совпадает ли состав отображённых трат с новым списком.
       renderedExpenses.length === visible.length && renderedExpenses.every((item, index) => item === visible[index])) return;
     const fragment = document.createDocumentFragment();
+    // Создаёт строку траты с выбором, суммой и датой.
     visible.forEach((item) => {
       const row = document.createElement("li");
       row.className = "expense md3-expenses mt-4 grid grid-cols-[44px_minmax(0,1fr)] gap-2 rounded-lg border border-outline-variant bg-surface-container-high py-4 pr-4 pl-0 has-checked:bg-primary-container has-checked:ring-2 has-checked:ring-inset has-checked:ring-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary";
@@ -2484,6 +2787,7 @@ showGreeting();
       radio.checked = selectedExpense === item;
       radio.disabled = !storageReadable;
       radio.setAttribute("aria-label", `Выбрать трату: ${categoryName(item.category)}, ${money(item.amount)}, ${displayDate(item.date)}, запись ${expenses.indexOf(item) + 1}`);
+      // Выбирает трату и разрешает её удаление.
       radio.addEventListener("change", () => {
         selectedExpense = item;
         renderedSelection = item;
@@ -2529,6 +2833,7 @@ showGreeting();
     renderedExpenseNames = expenseNames;
   }
 
+  // Выполняет изменение статей и трат с защитой от одновременной записи.
   async function changeExpenses(action) {
     if (expenseWritePending) return;
     expenseWritePending = true;
@@ -2545,6 +2850,7 @@ showGreeting();
     }
   }
 
+  // Проверяет форму и добавляет новую трату.
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (expenseWritePending) return;
@@ -2554,16 +2860,19 @@ showGreeting();
     const category = byId("category").value;
     const date = byId("date").value;
     fieldError("amount", amount === null ? "Введите положительную целую сумму в тенге, например 5 000." : "");
+    // Проверяет доступность выбранной активной статьи.
     fieldError("category", daily.articles.some((article) => article.id === category && !article.archived) ? "" : "Выберите активную статью. Если статей нет, создайте её в бюджете.");
     fieldError("date", validDate(date) ? "" : "Укажите корректную дату.");
     const invalid = form.querySelector('[aria-invalid="true"]');
     if (invalid) { invalid.focus(); return; }
     const enteredAmount = byId("amount").value;
     const enteredComment = byId("comment").value;
+    // Загружает свежие данные и сохраняет новую трату.
     changeExpenses(() => {
       // Read inside the lock: a storage event from another tab may still be queued.
       load();
       if (!storageReadable) { render(); return; }
+      // Повторно проверяет доступность статьи перед записью траты.
       if (!daily.articles.some((article) => article.id === category && !article.archived)) {
         fieldError("category", "Статья недоступна. Выберите активную статью.");
         render();
@@ -2589,6 +2898,7 @@ showGreeting();
     });
   });
 
+  // Проверяет актуальность сохранённых трат перед удалением.
   function deletionDataIsCurrent() {
     try {
       if (localStorage.getItem(DAILY_KEY) === savedSnapshot) return true;
@@ -2601,6 +2911,7 @@ showGreeting();
     return false;
   }
 
+  // Запрашивает подтверждение удаления выбранной траты.
   byId("delete-expense").addEventListener("click", () => {
     if (expenseWritePending) return;
     const target = selectedExpense;
@@ -2608,8 +2919,10 @@ showGreeting();
     if (!storageReadable || !target || !expenses.includes(target) || !deletionDataIsCurrent()) return;
     const comment = target.comment ? `\n${target.comment}` : "";
     if (!window.confirm(`Удалить трату?\n${money(target.amount)} · ${categoryName(target.category)}\n${displayDate(target.date)}${comment}\n\nВосстановить запись после удаления нельзя.`)) return;
+    // Проверяет актуальность выбора и сохраняет удаление траты.
     changeExpenses(() => {
       if (!deletionDataIsCurrent() || selectedExpense !== target) return;
+      // Оставляет все траты, кроме удаляемой.
       const next = expenses.filter((item) => item !== target);
       try {
         saveDaily({ ...daily, expenses: next });
@@ -2626,13 +2939,16 @@ showGreeting();
     });
   });
 
+  // Отмечает быстрый период трат и сбрасывает выбранную трату.
   function markPeriod(period) {
     activePeriod = period;
     selectedExpense = null;
     byId("delete-status").textContent = "";
+    // Обновляет состояние кнопок быстрых периодов трат.
     document.querySelectorAll("[data-period]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.period === period)));
   }
 
+  // Обновляет границы активного быстрого периода по местной дате.
   function updateQuickPeriod(now) {
     if (!activePeriod || activePeriod === "all") return;
     const first = new Date(now);
@@ -2651,7 +2967,9 @@ showGreeting();
     }
   }
 
+  // Подключает кнопки быстрых периодов трат.
   document.querySelectorAll("[data-period]").forEach((button) => {
+    // Выбирает быстрый период и обновляет список трат.
     button.addEventListener("click", () => {
       const period = button.dataset.period;
       markPeriod(period);
@@ -2659,8 +2977,11 @@ showGreeting();
       render();
     });
   });
+  // Подключает ручной ввод периода и обновляет траты после изменения дат.
   [start, end].forEach((input) => input.addEventListener("input", () => { markPeriod(""); render(); }));
+  // Сохраняет признак ручного изменения даты траты.
   byId("date").addEventListener("input", () => { dateEdited = true; });
+  // Перечитывает сохранённые данные и обновляет страницу.
   function refreshData() {
     load();
     loadObligations();
@@ -2669,6 +2990,7 @@ showGreeting();
     render();
   }
 
+  // Обновляет страницу после изменения данных в другой вкладке.
   window.addEventListener("storage", (event) => {
     if (![DAILY_KEY, INCOME_KEY, SAVINGS_KEY, OBLIGATION_KEY, null].includes(event.key)) return;
     const statuses = [
@@ -2677,12 +2999,15 @@ showGreeting();
       [SAVINGS_KEY, ["goal-status"]],
       [OBLIGATION_KEY, ["obligation-status"]]
     ];
+    // Выбирает сообщения, которые нужно очистить после изменения хранилища.
     statuses.forEach(([key, ids]) => {
+      // Очищает сообщения раздела с изменившимися данными.
       if (event.key === key || event.key === null) ids.forEach((id) => { byId(id).textContent = ""; });
     });
     refreshData();
   });
   window.addEventListener("focus", refreshData);
+  // Обновляет страницу при возвращении в видимую вкладку.
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") refreshData();
   });
@@ -2692,5 +3017,6 @@ showGreeting();
   loadObligations();
   loadIncomes();
   loadSavings();
+  // Загружает начальные данные с переносом прежнего формата и показывает страницу.
   void changeExpenses(() => { load(true); render(); });
 })();
