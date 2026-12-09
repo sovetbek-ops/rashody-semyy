@@ -1,5 +1,15 @@
 "use strict";
 
+const tips = [
+  "Записывайте расходы сразу после покупки.",
+  "Планируйте обязательные платежи заранее.",
+  "Проверяйте семейный бюджет каждую неделю.",
+  "Сравнивайте расходы за текущий и прошлый месяцы.",
+  "Откладывайте часть дохода на семейные цели.",
+  "Мой совет обсуждайте семейные расходы вместе и планируйте бюджет всей семьёй"
+];
+let tipIndex = 0;
+
 // Показывает приветствие по местному часу и случайный совет о семейных расходах.
 function showGreeting() {
   const hour = new Date().getHours();
@@ -12,20 +22,22 @@ function showGreeting() {
     greeting = "Добрый вечер";
   }
 
-  const tips = [
-    "Записывайте расходы сразу после покупки.",
-    "Планируйте обязательные платежи заранее.",
-    "Проверяйте семейный бюджет каждую неделю.",
-    "Сравнивайте расходы за текущий и прошлый месяцы.",
-    "Откладывайте часть дохода на семейные цели.",
-    "Мой совет обсуждайте семейные расходы вместе и планируйте бюджет всей семьёй"
-  ];
-  const tipIndex = Math.floor(Math.random() * tips.length);
+  tipIndex = Math.floor(Math.random() * tips.length);
   document.getElementById("greeting").textContent = greeting;
   document.getElementById("daily-tip").textContent = "Совет дня: " + tips[tipIndex];
 }
 
+// Показывает следующий совет, а после последнего возвращается к первому.
+function showNextTip() {
+  tipIndex = tipIndex + 1;
+  if (tipIndex >= tips.length) {
+    tipIndex = 0;
+  }
+  document.getElementById("daily-tip").textContent = "Совет дня: " + tips[tipIndex];
+}
+
 showGreeting();
+document.getElementById("next-tip").addEventListener("click", showNextTip);
 
 // Настройка оформления хранится отдельно от финансовых документов.
 // Настраивает выбор и сохранение темы оформления.
