@@ -39,6 +39,16 @@ function showNextTip() {
 showGreeting();
 document.getElementById("next-tip").addEventListener("click", showNextTip);
 
+// Показывает количество символов в комментарии и его предел.
+function updateCommentCount() {
+  const comment = document.getElementById("comment");
+  const counter = document.getElementById("comment-count");
+  counter.textContent = comment.value.length + " / " + comment.maxLength;
+}
+
+document.getElementById("comment").addEventListener("input", updateCommentCount);
+updateCommentCount();
+
 // Сворачивает или разворачивает содержимое раздела и обновляет его кнопку.
 function toggleSectionContent(event) {
   const button = event.currentTarget;
@@ -2923,6 +2933,7 @@ document.getElementById("toggle-overview-budget").addEventListener("click", togg
       storageError("");
       if (byId("amount").value === enteredAmount) byId("amount").value = "";
       if (byId("comment").value === enteredComment) byId("comment").value = "";
+      updateCommentCount();
       render();
       byId("save-status").textContent = "Трата добавлена";
       byId("amount").focus();
