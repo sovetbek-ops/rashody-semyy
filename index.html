@@ -122,7 +122,7 @@
     }
   </style>
   <link rel="stylesheet" href="styles.css?v=69a042a9ee23">
-  <script src="script.js?v=next-tip-1" defer></script>
+  <script src="script.js?v=collapse-sections-1" defer></script>
 </head>
 <body class="m-0">
   <a class="skip-link md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary absolute top-2 left-2 z-2 -translate-y-[160%] rounded-sm bg-surface px-4 py-4 text-primary focus:translate-y-0" href="#main-content">К содержимому</a>
@@ -236,20 +236,30 @@
         </div>
         <section class="card md3-overview min-w-0 rounded-lg border border-outline-variant bg-surface-container p-4 shadow-level-1 md:p-6 lg:p-8" aria-labelledby="recent-heading">
           <div class="section-heading md3-overview mb-4 flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
-            <h2 id="recent-heading" class="md3-overview md3-heading m-0 min-w-0 text-title font-bold tracking-[-.02em] wrap-anywhere">Последние траты месяца</h2>
+            <div class="flex min-w-0 items-center justify-between gap-2">
+              <h2 id="recent-heading" class="md3-overview md3-heading m-0 min-w-0 text-title font-bold tracking-[-.02em] wrap-anywhere">Последние траты месяца</h2>
+              <button type="button" id="toggle-recent-expenses" aria-controls="recent-expenses-content" aria-expanded="true" class="md3-overview md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 shrink-0 rounded-xl border border-outline bg-surface px-4 py-2 font-sans text-body-small font-semibold text-on-surface cursor-pointer hover:bg-surface-container-high hover:border-primary active:shadow-level-2">Свернуть</button>
+            </div>
             <button type="button" data-view="expenses" aria-controls="view-expenses" class="md3-overview md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border border-outline bg-surface px-4 py-2 font-sans text-body font-semibold text-on-surface wrap-anywhere cursor-pointer hover:bg-surface-container-high hover:border-primary active:shadow-level-2 disabled:opacity-55 disabled:cursor-not-allowed w-full md:w-auto md:shrink-0">Все траты <span aria-hidden="true" class="md3-overview">→</span></button>
           </div>
-          <p class="budget-note md3-overview mt-2 mb-4 text-body-small text-on-surface-variant min-w-0 wrap-anywhere">До пяти последних добавленных записей за текущий месяц.</p>
-          <p id="recent-state" class="analytics-state md3-overview my-4 rounded-md bg-surface-container-high p-4 text-body-small text-on-surface-variant min-w-0 wrap-anywhere">В этом месяце трат пока нет</p>
-          <ul id="recent-expenses" class="recent-expenses md3-overview m-0 list-none p-0" aria-label="Последние траты месяца"></ul>
+          <div id="recent-expenses-content">
+            <p class="budget-note md3-overview mt-2 mb-4 text-body-small text-on-surface-variant min-w-0 wrap-anywhere">До пяти последних добавленных записей за текущий месяц.</p>
+            <p id="recent-state" class="analytics-state md3-overview my-4 rounded-md bg-surface-container-high p-4 text-body-small text-on-surface-variant min-w-0 wrap-anywhere">В этом месяце трат пока нет</p>
+            <ul id="recent-expenses" class="recent-expenses md3-overview m-0 list-none p-0" aria-label="Последние траты месяца"></ul>
+          </div>
         </section>
         <section class="card md3-overview min-w-0 mb-6 rounded-lg border border-outline-variant bg-surface-container p-4 shadow-level-1 md:p-6 lg:p-8" aria-labelledby="overview-budget-heading">
           <div class="section-heading md3-overview mb-4 flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
-            <h2 id="overview-budget-heading" class="md3-overview md3-heading m-0 min-w-0 text-title font-bold tracking-[-.02em] wrap-anywhere">Состояние бюджета</h2>
+            <div class="flex min-w-0 items-center justify-between gap-2">
+              <h2 id="overview-budget-heading" class="md3-overview md3-heading m-0 min-w-0 text-title font-bold tracking-[-.02em] wrap-anywhere">Состояние бюджета</h2>
+              <button type="button" id="toggle-overview-budget" aria-controls="overview-budget-content" aria-expanded="true" class="md3-overview md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 shrink-0 rounded-xl border border-outline bg-surface px-4 py-2 font-sans text-body-small font-semibold text-on-surface cursor-pointer hover:bg-surface-container-high hover:border-primary active:shadow-level-2">Свернуть</button>
+            </div>
             <button type="button" data-view="budget" aria-controls="view-budget" class="md3-overview md3-button md3-focus focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary min-h-12 max-w-full rounded-xl border border-outline bg-surface px-4 py-2 font-sans text-body font-semibold text-on-surface wrap-anywhere cursor-pointer hover:bg-surface-container-high hover:border-primary active:shadow-level-2 disabled:opacity-55 disabled:cursor-not-allowed w-full md:w-auto md:shrink-0">Настроить бюджет <span aria-hidden="true" class="md3-overview">→</span></button>
           </div>
-          <p class="budget-note md3-overview mt-2 mb-4 text-body-small text-on-surface-variant min-w-0 wrap-anywhere">В карточках — расходы и лимиты за текущую неделю или месяц статьи. Общие показатели сверху — за текущий месяц.</p>
-          <div id="overview-budget-categories" class="overview-budget-categories md3-overview grid gap-6"></div>
+          <div id="overview-budget-content">
+            <p class="budget-note md3-overview mt-2 mb-4 text-body-small text-on-surface-variant min-w-0 wrap-anywhere">В карточках — расходы и лимиты за текущую неделю или месяц статьи. Общие показатели сверху — за текущий месяц.</p>
+            <div id="overview-budget-categories" class="overview-budget-categories md3-overview grid gap-6"></div>
+          </div>
         </section>
       </section>
       <section id="view-expenses" aria-label="Траты" hidden class="md3-expenses">

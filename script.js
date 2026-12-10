@@ -39,6 +39,25 @@ function showNextTip() {
 showGreeting();
 document.getElementById("next-tip").addEventListener("click", showNextTip);
 
+// Сворачивает или разворачивает содержимое раздела и обновляет его кнопку.
+function toggleSectionContent(event) {
+  const button = event.currentTarget;
+  const content = document.getElementById(button.getAttribute("aria-controls"));
+
+  if (content.hidden) {
+    content.hidden = false;
+    button.textContent = "Свернуть";
+    button.setAttribute("aria-expanded", "true");
+  } else {
+    content.hidden = true;
+    button.textContent = "Развернуть";
+    button.setAttribute("aria-expanded", "false");
+  }
+}
+
+document.getElementById("toggle-recent-expenses").addEventListener("click", toggleSectionContent);
+document.getElementById("toggle-overview-budget").addEventListener("click", toggleSectionContent);
+
 // Настройка оформления хранится отдельно от финансовых документов.
 // Настраивает выбор и сохранение темы оформления.
 (() => {
