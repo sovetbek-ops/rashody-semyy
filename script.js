@@ -88,24 +88,57 @@ function validateFeedbackName() {
   return error === "";
 }
 
-// Проверяет имя перед подтверждением и сохраняет ввод при ошибке.
+// Возвращает первую ошибку E-mail или пустую строку для допустимого значения.
+function getFeedbackEmailError(value) {
+  const email = value.trim();
+  if (email === "") {
+    return "";
+  } else if (Array.from(email).length > 250) {
+    return "E-mail — не больше 250 символов.";
+  } else if (/\s/u.test(email)) {
+    return "Введите E-mail без пробелов.";
+  } else if (/\p{Script=Cyrillic}/u.test(email)) {
+    return "Введите E-mail без кириллицы.";
+  } else if (!/^[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(email)) {
+    return "Введите E-mail в формате name@example.com.";
+  } else {
+    return "";
+  }
+}
+
+// Показывает ошибку E-mail и обновляет отметку доступности поля.
+function validateFeedbackEmail() {
+  const email = document.getElementById("feedback-contact");
+  const error = getFeedbackEmailError(email.value);
+  document.getElementById("feedback-contact-error").textContent = error;
+  email.setAttribute("aria-invalid", error === "" ? "false" : "true");
+  return error === "";
+}
+
+// Проверяет имя и E-mail перед подтверждением и сохраняет ввод при ошибке.
 function submitFeedback(event) {
   event.preventDefault();
   const status = document.getElementById("feedback-status");
   status.textContent = "";
-  if (validateFeedbackName()) {
+  const nameValid = validateFeedbackName();
+  const emailValid = validateFeedbackEmail();
+  if (nameValid && emailValid) {
     status.textContent = "Спасибо, сообщение получено";
     event.currentTarget.reset();
-  } else {
+  } else if (!nameValid) {
     document.getElementById("feedback-name").focus();
+  } else {
+    document.getElementById("feedback-contact").focus();
   }
 }
 
-// Убирает старое подтверждение и повторно проверяет исправляемое имя.
+// Убирает старое подтверждение и повторно проверяет исправляемое поле с ошибкой.
 function updateFeedback(event) {
   document.getElementById("feedback-status").textContent = "";
   if (event.target.id === "feedback-name" && document.getElementById("feedback-name-error").textContent !== "") {
     validateFeedbackName();
+  } else if (event.target.id === "feedback-contact" && document.getElementById("feedback-contact-error").textContent !== "") {
+    validateFeedbackEmail();
   }
 }
 
