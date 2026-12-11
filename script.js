@@ -65,12 +65,84 @@ function toggleSectionContent(event) {
   }
 }
 
-// Показывает подтверждение обратной связи и очищает поля без отправки данных.
-document.getElementById("feedback-form").addEventListener("submit", (event) => {
+// Возвращает ошибку имени или пустую строку для допустимого значения.
+function getFeedbackNameError(value) {
+  const name = value.trim();
+  if (name === "") {
+    return "Введите имя.";
+  } else if (Array.from(name).length > 80) {
+    return "Имя — не больше 80 символов.";
+  } else if (!/^\p{L}+(?:[ -]\p{L}+)*$/u.test(name)) {
+    return "В имени допустимы только буквы, одиночные пробелы и дефисы между буквами.";
+  } else {
+    return "";
+  }
+}
+
+// Показывает ошибку имени и обновляет отметку доступности поля.
+function validateFeedbackName() {
+  const name = document.getElementById("feedback-name");
+  const error = getFeedbackNameError(name.value);
+  document.getElementById("feedback-name-error").textContent = error;
+  name.setAttribute("aria-invalid", error === "" ? "false" : "true");
+  return error === "";
+}
+
+// Проверяет имя перед подтверждением и сохраняет ввод при ошибке.
+function submitFeedback(event) {
   event.preventDefault();
-  document.getElementById("feedback-status").textContent = "Спасибо, сообщение получено";
-  event.currentTarget.reset();
-});
+  const status = document.getElementById("feedback-status");
+  status.textContent = "";
+  if (validateFeedbackName()) {
+    status.textContent = "Спасибо, сообщение получено";
+    event.currentTarget.reset();
+  } else {
+    document.getElementById("feedback-name").focus();
+  }
+}
+
+// Убирает старое подтверждение и повторно проверяет исправляемое имя.
+function updateFeedback(event) {
+  document.getElementById("feedback-status").textContent = "";
+  if (event.target.id === "feedback-name" && document.getElementById("feedback-name-error").textContent !== "") {
+    validateFeedbackName();
+  }
+}
+
+// Предупреждает о попытке превысить ограничение длины имени.
+function showFeedbackNameLimitWarning() {
+  document.getElementById("feedback-status").textContent = "";
+  document.getElementById("feedback-name-error").textContent = "Имя — не больше 80 символов.";
+}
+
+// Показывает предупреждение перед вводом символов сверх лимита имени.
+function checkFeedbackNameInput(event) {
+  const name = event.currentTarget;
+  if (typeof event.data === "string" && event.inputType.startsWith("insert")) {
+    const nextLength = name.value.length - (name.selectionEnd - name.selectionStart) + event.data.length;
+    if (nextLength > name.maxLength) {
+      event.preventDefault();
+      showFeedbackNameLimitWarning();
+    }
+  }
+}
+
+// Ограничивает вставку в имя доступной длиной и предупреждает о лишних символах.
+function checkFeedbackNamePaste(event) {
+  const name = event.currentTarget;
+  const text = event.clipboardData.getData("text");
+  const availableLength = name.maxLength - name.value.length + name.selectionEnd - name.selectionStart;
+  if (text.length > availableLength) {
+    event.preventDefault();
+    name.setRangeText(text.slice(0, availableLength), name.selectionStart, name.selectionEnd, "end");
+    showFeedbackNameLimitWarning();
+  }
+}
+
+document.getElementById("feedback-name").addEventListener("beforeinput", checkFeedbackNameInput);
+document.getElementById("feedback-name").addEventListener("paste", checkFeedbackNamePaste);
+document.getElementById("feedback-form").addEventListener("submit", submitFeedback);
+document.getElementById("feedback-form").addEventListener("input", updateFeedback);
 
 document.getElementById("toggle-recent-expenses").addEventListener("click", toggleSectionContent);
 document.getElementById("toggle-overview-budget").addEventListener("click", toggleSectionContent);
