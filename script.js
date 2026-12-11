@@ -65,6 +65,13 @@ function toggleSectionContent(event) {
   }
 }
 
+// Показывает подтверждение обратной связи и очищает поля без отправки данных.
+document.getElementById("feedback-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  document.getElementById("feedback-status").textContent = "Спасибо, сообщение получено";
+  event.currentTarget.reset();
+});
+
 document.getElementById("toggle-recent-expenses").addEventListener("click", toggleSectionContent);
 document.getElementById("toggle-overview-budget").addEventListener("click", toggleSectionContent);
 
