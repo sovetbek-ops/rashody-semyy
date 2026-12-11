@@ -115,20 +115,177 @@ function validateFeedbackEmail() {
   return error === "";
 }
 
-// Проверяет имя и E-mail перед подтверждением и сохраняет ввод при ошибке.
+let feedbackPhoneAttemptError = "";
+let feedbackPhoneValue = "";
+let feedbackPhoneSelectionStart = 0;
+let feedbackPhoneSelectionEnd = 0;
+
+// Возвращает ошибку недопустимых символов или лишних цифр телефона.
+function getFeedbackPhoneInputError(value) {
+  const phone = value.trim();
+  if (!/^\+?[0-9() ]*$/.test(phone)) {
+    return "В телефоне допустимы только цифры и знаки маски +7(ххх) ххх хх хх.";
+  } else if (phone.replace(/\D/g, "").length > 11) {
+    return "В телефоне должно быть не больше 11 цифр.";
+  } else {
+    return "";
+  }
+}
+
+// Проверяет полный телефон, сохраняя ошибку отклонённой попытки ввода.
+function getFeedbackPhoneError(value) {
+  const phone = value.trim();
+  const inputError = getFeedbackPhoneInputError(phone);
+  if (feedbackPhoneAttemptError !== "") {
+    return feedbackPhoneAttemptError;
+  } else if (inputError !== "") {
+    return inputError;
+  } else if (phone !== "" && !/^7[0-9]{10}$/.test(phone.replace(/\D/g, ""))) {
+    return "Введите телефон в формате +7(ххх) ххх хх хх.";
+  } else {
+    return "";
+  }
+}
+
+// Показывает ошибку телефона и обновляет отметку доступности поля.
+function validateFeedbackPhone() {
+  const phone = document.getElementById("feedback-phone");
+  const error = getFeedbackPhoneError(phone.value);
+  document.getElementById("feedback-phone-error").textContent = error;
+  phone.setAttribute("aria-invalid", error === "" ? "false" : "true");
+  return error === "";
+}
+
+// Оформляет введённые цифры без подмены первой цифры и без заполнения пустого поля.
+function formatFeedbackPhone(value) {
+  const digits = value.replace(/\D/g, "");
+  if (digits === "") return value.trim() === "" ? "" : "+";
+  let formatted = "+" + digits[0];
+  if (digits.length > 1) formatted += "(" + digits.slice(1, 4);
+  if (digits.length >= 4) formatted += ") ";
+  if (digits.length > 4) formatted += digits.slice(4, 7);
+  if (digits.length > 7) formatted += " " + digits.slice(7, 9);
+  if (digits.length > 9) formatted += " " + digits.slice(9, 11);
+  return formatted;
+}
+
+// Находит положение курсора после заданного количества цифр маски.
+function getFeedbackPhoneCaret(value, digitCount) {
+  let passedDigits = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    if (/[0-9]/.test(value[index])) passedDigits += 1;
+    if (passedDigits === digitCount && /[0-9]/.test(value[index])) {
+      let position = index + 1;
+      while (position < value.length && !/[0-9]/.test(value[position])) position += 1;
+      return position;
+    }
+  }
+  return digitCount === 0 ? Math.min(1, value.length) : value.length;
+}
+
+// Сохраняет последнее допустимое содержимое телефона и выделение для отмены неверного ввода.
+function rememberFeedbackPhone() {
+  const phone = document.getElementById("feedback-phone");
+  feedbackPhoneValue = phone.value;
+  feedbackPhoneSelectionStart = phone.selectionStart;
+  feedbackPhoneSelectionEnd = phone.selectionEnd;
+}
+
+// Показывает устойчивую ошибку отклонённого ввода без изменения номера.
+function rejectFeedbackPhoneInput(error) {
+  feedbackPhoneAttemptError = error;
+  document.getElementById("feedback-status").textContent = "";
+  validateFeedbackPhone();
+}
+
+// Применяет допустимую правку телефона и возвращает курсор к редактируемым цифрам.
+function applyFeedbackPhone(value, caret) {
+  const phone = document.getElementById("feedback-phone");
+  const digitCount = value.slice(0, caret).replace(/\D/g, "").length;
+  phone.value = formatFeedbackPhone(value);
+  const position = getFeedbackPhoneCaret(phone.value, digitCount);
+  phone.setSelectionRange(position, position);
+  feedbackPhoneAttemptError = "";
+  document.getElementById("feedback-status").textContent = "";
+  if (document.getElementById("feedback-phone-error").textContent !== "") validateFeedbackPhone();
+  rememberFeedbackPhone();
+}
+
+// Проверяет замену выделенного фрагмента телефона до изменения поля.
+function replaceFeedbackPhone(text) {
+  const phone = document.getElementById("feedback-phone");
+  const start = phone.selectionStart;
+  const value = phone.value.slice(0, start) + text + phone.value.slice(phone.selectionEnd);
+  const error = getFeedbackPhoneInputError(value);
+  if (error !== "") {
+    rejectFeedbackPhoneInput(error);
+  } else {
+    applyFeedbackPhone(value, start + text.length);
+  }
+}
+
+// Обрабатывает набор и удаление ближайшей цифры, пропуская знаки оформления маски.
+function checkFeedbackPhoneInput(event) {
+  const phone = event.currentTarget;
+  rememberFeedbackPhone();
+  if (event.isComposing || !event.cancelable) return;
+  if (event.inputType.startsWith("insert") && typeof event.data === "string") {
+    event.preventDefault();
+    replaceFeedbackPhone(event.data);
+  } else if (event.inputType === "deleteContentBackward" || event.inputType === "deleteContentForward") {
+    event.preventDefault();
+    let start = phone.selectionStart;
+    let end = phone.selectionEnd;
+    if (start === end && event.inputType === "deleteContentBackward") {
+      while (start > 0 && !/[0-9]/.test(phone.value[start - 1])) start -= 1;
+      if (start > 0) start -= 1;
+    } else if (start === end) {
+      while (end < phone.value.length && !/[0-9]/.test(phone.value[end])) end += 1;
+      if (end < phone.value.length) end += 1;
+    }
+    applyFeedbackPhone(phone.value.slice(0, start) + phone.value.slice(end), start);
+  }
+}
+
+// Проверяет вставку целиком и сохраняет прежний номер при неверном содержимом.
+function pasteFeedbackPhone(event) {
+  event.preventDefault();
+  rememberFeedbackPhone();
+  replaceFeedbackPhone(event.clipboardData.getData("text"));
+}
+
+// Обрабатывает ввод без отменяемого beforeinput, включая автозаполнение и вырезание.
+function updateFeedbackPhone() {
+  const phone = document.getElementById("feedback-phone");
+  const error = getFeedbackPhoneInputError(phone.value);
+  if (error !== "") {
+    phone.value = feedbackPhoneValue;
+    phone.setSelectionRange(feedbackPhoneSelectionStart, feedbackPhoneSelectionEnd);
+    rejectFeedbackPhoneInput(error);
+  } else {
+    applyFeedbackPhone(phone.value, phone.selectionStart);
+  }
+}
+
+// Проверяет имя, E-mail и телефон перед подтверждением и сохраняет ввод при ошибке.
 function submitFeedback(event) {
   event.preventDefault();
   const status = document.getElementById("feedback-status");
   status.textContent = "";
   const nameValid = validateFeedbackName();
   const emailValid = validateFeedbackEmail();
-  if (nameValid && emailValid) {
+  const phoneValid = validateFeedbackPhone();
+  if (nameValid && emailValid && phoneValid) {
     status.textContent = "Спасибо, сообщение получено";
     event.currentTarget.reset();
+    feedbackPhoneAttemptError = "";
+    rememberFeedbackPhone();
   } else if (!nameValid) {
     document.getElementById("feedback-name").focus();
-  } else {
+  } else if (!emailValid) {
     document.getElementById("feedback-contact").focus();
+  } else {
+    document.getElementById("feedback-phone").focus();
   }
 }
 
@@ -174,6 +331,9 @@ function checkFeedbackNamePaste(event) {
 
 document.getElementById("feedback-name").addEventListener("beforeinput", checkFeedbackNameInput);
 document.getElementById("feedback-name").addEventListener("paste", checkFeedbackNamePaste);
+document.getElementById("feedback-phone").addEventListener("beforeinput", checkFeedbackPhoneInput);
+document.getElementById("feedback-phone").addEventListener("paste", pasteFeedbackPhone);
+document.getElementById("feedback-phone").addEventListener("input", updateFeedbackPhone);
 document.getElementById("feedback-form").addEventListener("submit", submitFeedback);
 document.getElementById("feedback-form").addEventListener("input", updateFeedback);
 
