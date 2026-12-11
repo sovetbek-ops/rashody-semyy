@@ -267,7 +267,33 @@ function updateFeedbackPhone() {
   }
 }
 
-// Проверяет имя, E-mail и телефон перед подтверждением и сохраняет ввод при ошибке.
+// Показывает оставшееся количество символов по правилам проверки сообщения.
+function updateFeedbackMessageCount() {
+  const message = document.getElementById("feedback-message").value.trim();
+  const remaining = Math.max(0, 400 - Array.from(message).length);
+  document.getElementById("feedback-message-count").textContent = `Осталось ${remaining} из 400`;
+}
+
+// Возвращает ошибку длины сообщения или пустую строку для допустимого значения.
+function getFeedbackMessageError(value) {
+  const message = value.trim();
+  if (Array.from(message).length > 400) {
+    return "Сообщение — не больше 400 символов.";
+  } else {
+    return "";
+  }
+}
+
+// Показывает ошибку сообщения и обновляет отметку доступности поля.
+function validateFeedbackMessage() {
+  const message = document.getElementById("feedback-message");
+  const error = getFeedbackMessageError(message.value);
+  document.getElementById("feedback-message-error").textContent = error;
+  message.setAttribute("aria-invalid", error === "" ? "false" : "true");
+  return error === "";
+}
+
+// Проверяет все четыре поля перед подтверждением и сохраняет ввод при ошибке.
 function submitFeedback(event) {
   event.preventDefault();
   const status = document.getElementById("feedback-status");
@@ -275,17 +301,21 @@ function submitFeedback(event) {
   const nameValid = validateFeedbackName();
   const emailValid = validateFeedbackEmail();
   const phoneValid = validateFeedbackPhone();
-  if (nameValid && emailValid && phoneValid) {
+  const messageValid = validateFeedbackMessage();
+  if (nameValid && emailValid && phoneValid && messageValid) {
     status.textContent = "Спасибо, сообщение получено";
     event.currentTarget.reset();
+    updateFeedbackMessageCount();
     feedbackPhoneAttemptError = "";
     rememberFeedbackPhone();
   } else if (!nameValid) {
     document.getElementById("feedback-name").focus();
   } else if (!emailValid) {
     document.getElementById("feedback-contact").focus();
-  } else {
+  } else if (!phoneValid) {
     document.getElementById("feedback-phone").focus();
+  } else {
+    document.getElementById("feedback-message").focus();
   }
 }
 
@@ -296,6 +326,8 @@ function updateFeedback(event) {
     validateFeedbackName();
   } else if (event.target.id === "feedback-contact" && document.getElementById("feedback-contact-error").textContent !== "") {
     validateFeedbackEmail();
+  } else if (event.target.id === "feedback-message" && document.getElementById("feedback-message-error").textContent !== "") {
+    validateFeedbackMessage();
   }
 }
 
@@ -336,6 +368,8 @@ document.getElementById("feedback-phone").addEventListener("paste", pasteFeedbac
 document.getElementById("feedback-phone").addEventListener("input", updateFeedbackPhone);
 document.getElementById("feedback-form").addEventListener("submit", submitFeedback);
 document.getElementById("feedback-form").addEventListener("input", updateFeedback);
+document.getElementById("feedback-message").addEventListener("input", updateFeedbackMessageCount);
+updateFeedbackMessageCount();
 
 document.getElementById("toggle-recent-expenses").addEventListener("click", toggleSectionContent);
 document.getElementById("toggle-overview-budget").addEventListener("click", toggleSectionContent);
