@@ -1,5 +1,6 @@
 ﻿import SpendCard from './components/SpendCard.jsx'
 import './App.css'
+import Header from './components/Header.jsx'
 
 const expenses = [
   { id: 1, amount: 5000, category: 'Продукты', date: '2026-12-14', comment: 'Покупки на неделю' },
@@ -11,9 +12,7 @@ const expenses = [
 function App() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
-      <header className="mb-6">
-        <h1 className="text-headline font-bold text-on-surface wrap-anywhere">траты на React</h1>
-      </header>
+      <Header title="расходы и траты на React" subtitle="я учусь React!" />
       <ul aria-label="Траты" className="grid gap-4">
         {expenses.map((expense) => (
           <li key={expense.id} className="min-w-0">
