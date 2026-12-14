@@ -74,6 +74,8 @@ function getFeedbackNameError(value) {
     return "Имя — не больше 80 символов.";
   } else if (!/^\p{L}+(?:[ -]\p{L}+)*$/u.test(name)) {
     return "В имени допустимы только буквы, одиночные пробелы и дефисы между буквами.";
+  } else if (Array.from(name.replace(/[ -]/g, "")).length < 2) {
+    return "Имя должно содержать минимум две буквы.";
   } else {
     return "";
   }
