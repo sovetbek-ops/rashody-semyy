@@ -1,9 +1,9 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import Header from './components/Header.jsx'
 import Overview from './components/Overview.jsx'
-import PendingSection from './components/PendingSection.jsx'
 import DailyWorkspace from './components/DailyWorkspace.jsx'
 import PaymentsWorkspace from './components/PaymentsWorkspace.jsx'
+import SavingsWorkspace from './components/SavingsWorkspace.jsx'
 import { pendingFinance, readFinance, storageKeys } from './lib/storage.js'
 import { calculateSummary } from './lib/summary.js'
 
@@ -11,7 +11,7 @@ const sections = [
   { id: 'overview', title: 'Обзор', description: 'Расходы семьи за текущий месяц.' },
   { id: 'expenses', title: 'Траты', description: 'Записывайте расходы и выбирайте период просмотра.' },
   { id: 'budget', title: 'Бюджет', description: 'Планируйте расходы и следите за лимитами.' },
-  { id: 'savings', title: 'Накопления', step: 4 },
+  { id: 'savings', title: 'Накопления', description: 'Деньги на цели учитываются отдельно от расходов.' },
   { id: 'incomes', title: 'Доходы', description: 'Записывайте поступления и выбирайте период просмотра.' },
   { id: 'obligations', title: 'Обязательные платежи', description: 'Планируйте обязательства и отмечайте оплату.' },
 ]
@@ -143,7 +143,7 @@ function App() {
         {sectionId === 'overview' && <Overview summary={summary} now={now} onNavigate={navigate} />}
         <DailyWorkspace sectionId={sectionId} daily={sources.daily.document} summary={summary} now={now} onNavigate={navigate} onNow={() => setNow(new Date())} onSaved={applyDaily} onUnreadable={markDailyUnreadable} />
         <PaymentsWorkspace sectionId={sectionId} incomes={sources.incomes.document} obligations={sources.obligations.document} now={now} summary={summary} onNow={() => setNow(new Date())} onSaved={applySource} onUnreadable={markSourceUnreadable} />
-        {sectionId === 'savings' && <PendingSection title={section.title} step={section.step} />}
+        <SavingsWorkspace sectionId={sectionId} savings={sources.savings.document} now={now} onNow={() => setNow(new Date())} onSaved={applySource} onUnreadable={markSourceUnreadable} />
       </main>
       <footer className="border-t border-border px-4 py-6 text-body-small text-muted-foreground md:px-8">Семейные расходы · Данные хранятся в этом браузере</footer>
     </div>
