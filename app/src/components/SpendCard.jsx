@@ -1,5 +1,5 @@
 ﻿// Показывает сумму, статью, дату и непустой комментарий одной траты.
-function SpendCard({ amount, category, date, comment = '' }) {
+function SpendCard({ id, amount, category, date, comment = '', onDelete }) {
   const formattedAmount = typeof amount === 'number' && Number.isSafeInteger(amount) && amount >= 0
     ? `${amount.toLocaleString('ru-RU')} ₸`
     : 'Неверная сумма'
@@ -14,6 +14,13 @@ function SpendCard({ amount, category, date, comment = '' }) {
       {trimmedComment !== '' && (
         <p className="mt-4 text-body text-on-surface-variant whitespace-pre-wrap wrap-anywhere">{trimmedComment}</p>
       )}
+      <button
+        type="button"
+        onClick={() => onDelete(id)}
+        className="mt-4 min-h-12 min-w-12 rounded-lg bg-primary px-4 py-2 text-body font-medium text-on-primary"
+      >
+        Удалить
+      </button>
     </article>
   )
 }

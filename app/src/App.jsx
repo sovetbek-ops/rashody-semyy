@@ -25,6 +25,11 @@ function App() {
     ])
   }
 
+  // Удаляет трату по её идентификатору из нового массива.
+  function deleteExpense(id) {
+    setExpenses((currentExpenses) => currentExpenses.filter((expense) => expense.id !== id))
+  }
+
   // Переключает видимость списка трат.
   function toggleExpenses() {
     setShowExpenses((isVisible) => !isVisible)
@@ -50,10 +55,12 @@ function App() {
           {expenses.map((expense) => (
             <li key={expense.id} className="min-w-0">
               <SpendCard
+                id={expense.id}
                 amount={expense.amount}
                 category={expense.category}
                 date={expense.date}
                 comment={expense.comment}
+                onDelete={deleteExpense}
               />
             </li>
           ))}
