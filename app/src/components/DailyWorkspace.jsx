@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import BudgetView from './BudgetView.jsx'
 import ExpensesView from './ExpensesView.jsx'
+import Overview from './Overview.jsx'
 import ArticleDialog from './ArticleDialog.jsx'
 import ExpenseDialog from './ExpenseDialog.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
@@ -149,7 +150,8 @@ function DailyWorkspace({ sectionId, daily, summary, now, onNavigate, onNow, onS
   }
 
   return (
-    <div hidden={!['expenses', 'budget'].includes(sectionId)}>
+    <div hidden={!['overview', 'expenses', 'budget'].includes(sectionId)}>
+      <div hidden={sectionId !== 'overview'}><Overview daily={daily} summary={summary} now={now} onNavigate={onNavigate} onAdd={openExpense} /></div>
       {!globalThis.navigator?.locks?.request && <p className="mb-4 text-body-small text-muted-foreground">Для надёжного сохранения вводите данные только в одной вкладке.</p>}
       <p role="status" className="mb-4 text-primary empty:hidden wrap-anywhere">{status}</p>
       {!dialog && message && <p role="alert" className="mb-4 text-destructive wrap-anywhere">{message}</p>}

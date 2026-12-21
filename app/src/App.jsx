@@ -1,6 +1,8 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import Header from './components/Header.jsx'
-import Overview from './components/Overview.jsx'
+import Greeting from './components/Greeting.jsx'
+import AboutProject from './components/AboutProject.jsx'
+import FeedbackForm from './components/FeedbackForm.jsx'
 import DailyWorkspace from './components/DailyWorkspace.jsx'
 import PaymentsWorkspace from './components/PaymentsWorkspace.jsx'
 import SavingsWorkspace from './components/SavingsWorkspace.jsx'
@@ -26,7 +28,7 @@ function readTheme() {
   }
 }
 
-// Показывает основу приложения и совместимые сохранённые итоги.
+// Показывает разделы приложения и единые сохранённые итоги.
 function App() {
   const [sectionId, setSectionId] = useState('overview')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -35,6 +37,7 @@ function App() {
   const [now, setNow] = useState(() => new Date())
   const heading = useRef(null)
   const refreshRevision = useRef(0)
+  const sourceRevisions = useRef({ daily: 0, incomes: 0, obligations: 0, savings: 0 })
   const section = sections.find((item) => item.id === sectionId)
   const summary = calculateSummary(sources, now)
 
@@ -43,9 +46,12 @@ function App() {
     // Перечитывает данные при возвращении, смене дня и сообщениях других вкладок.
     async function refresh() {
       const request = ++refreshRevision.current
+      const revisions = { ...sourceRevisions.current }
       setNow(new Date())
       const next = await readFinance()
-      if (active && request === refreshRevision.current) setSources(next)
+      if (active && request === refreshRevision.current) {
+        setSources((current) => Object.fromEntries(Object.keys(next).map((name) => [name, revisions[name] === sourceRevisions.current[name] ? next[name] : current[name]])))
+      }
     }
     // Обрабатывает ключи приложения и очистку хранилища.
     function onStorage(event) {
@@ -103,27 +109,27 @@ function App() {
 
   // Применяет подтверждённый документ, исключая более старый результат перечитывания.
   function applyDaily(document) {
-    refreshRevision.current += 1
+    sourceRevisions.current.daily += 1
     setSources((current) => ({ ...current, daily: { document, error: '' } }))
     setNow(new Date())
   }
 
   // Отмечает недоступный источник, сохраняя независимые разделы.
   function markDailyUnreadable(error) {
-    refreshRevision.current += 1
+    sourceRevisions.current.daily += 1
     setSources((current) => ({ ...current, daily: { document: null, error } }))
   }
 
   // Применяет записанный независимый источник, исключая устаревшее перечитывание.
   function applySource(name, document) {
-    refreshRevision.current += 1
+    sourceRevisions.current[name] += 1
     setSources((current) => ({ ...current, [name]: { document, error: '' } }))
     setNow(new Date())
   }
 
   // Скрывает недостоверные итоги только недоступного источника.
   function markSourceUnreadable(name, error) {
-    refreshRevision.current += 1
+    sourceRevisions.current[name] += 1
     setSources((current) => ({ ...current, [name]: { document: null, error } }))
   }
 
@@ -140,10 +146,12 @@ function App() {
         <div aria-live="polite" className="grid gap-4">
           {Object.entries(sources).filter(([, source]) => source.error).map(([name, source]) => <p key={name} role="alert" className="mb-4 rounded-md border border-destructive p-4 text-destructive wrap-anywhere">{source.error}</p>)}
         </div>
-        {sectionId === 'overview' && <Overview summary={summary} now={now} onNavigate={navigate} />}
+        <Greeting now={now} />
         <DailyWorkspace sectionId={sectionId} daily={sources.daily.document} summary={summary} now={now} onNavigate={navigate} onNow={() => setNow(new Date())} onSaved={applyDaily} onUnreadable={markDailyUnreadable} />
         <PaymentsWorkspace sectionId={sectionId} incomes={sources.incomes.document} obligations={sources.obligations.document} now={now} summary={summary} onNow={() => setNow(new Date())} onSaved={applySource} onUnreadable={markSourceUnreadable} />
         <SavingsWorkspace sectionId={sectionId} savings={sources.savings.document} now={now} onNow={() => setNow(new Date())} onSaved={applySource} onUnreadable={markSourceUnreadable} />
+        <AboutProject />
+        <FeedbackForm />
       </main>
       <footer className="border-t border-border px-4 py-6 text-body-small text-muted-foreground md:px-8">Семейные расходы · Данные хранятся в этом браузере</footer>
     </div>
