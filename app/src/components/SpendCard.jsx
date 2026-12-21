@@ -1,27 +1,23 @@
-﻿// Показывает сумму, статью, дату и непустой комментарий одной траты.
-function SpendCard({ id, amount, category, date, comment = '', onDelete }) {
-  const formattedAmount = typeof amount === 'number' && Number.isSafeInteger(amount) && amount >= 0
-    ? `${amount.toLocaleString('ru-RU')} ₸`
-    : 'Неверная сумма'
-  const formattedDate = date.split('-').reverse().join('.')
-  const trimmedComment = comment.trim()
+﻿import { Card, CardContent } from './ui/card.jsx'
+import { displayDate } from '../lib/finance.js'
+import { formatMoney } from '../lib/summary.js'
 
+// Показывает трату и доступный выбор записи для подтверждаемого удаления.
+function SpendCard({ expense, category, selected, onSelect, disabled, index }) {
   return (
-    <article className="min-w-0 rounded-lg border border-outline-variant bg-surface-container p-4 shadow-level-1 md:p-6">
-      <h2 className="text-title font-semibold text-on-surface wrap-anywhere">{category}</h2>
-      <p className="mt-2 text-title font-bold text-primary tabular-nums wrap-anywhere">{formattedAmount}</p>
-      <time dateTime={date} className="mt-2 block text-body-small text-on-surface-variant">{formattedDate}</time>
-      {trimmedComment !== '' && (
-        <p className="mt-4 text-body text-on-surface-variant whitespace-pre-wrap wrap-anywhere">{trimmedComment}</p>
-      )}
-      <button
-        type="button"
-        onClick={() => onDelete(id)}
-        className="mt-4 min-h-12 min-w-12 rounded-lg bg-primary px-4 py-2 text-body font-medium text-on-primary"
-      >
-        Удалить
-      </button>
-    </article>
+    <Card className="min-w-0 rounded-lg shadow-level-1">
+      <CardContent className="min-w-0 px-4 md:px-6">
+        <div className="flex min-w-0 items-start gap-2">
+          <label className="flex min-h-12 min-w-12 cursor-pointer items-center justify-center"><input type="radio" name="selected-expense" checked={selected} onChange={onSelect} disabled={disabled} aria-label={`Выбрать трату: ${category}, ${formatMoney(BigInt(expense.amount))}, ${displayDate(expense.date)}, запись ${index + 1}`} className="size-6 accent-primary" /></label>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-title font-semibold wrap-anywhere">{category}</h3>
+            <p className="mt-2 text-title font-bold text-primary tabular-nums wrap-anywhere">{formatMoney(BigInt(expense.amount))}</p>
+            <time dateTime={expense.date} className="mt-2 block text-body-small text-muted-foreground">{displayDate(expense.date)}</time>
+            {expense.comment && <p className="mt-4 text-body-small text-muted-foreground whitespace-pre-wrap wrap-anywhere">{expense.comment}</p>}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   )
 }
 

@@ -2,13 +2,14 @@
 import Header from './components/Header.jsx'
 import Overview from './components/Overview.jsx'
 import PendingSection from './components/PendingSection.jsx'
+import DailyWorkspace from './components/DailyWorkspace.jsx'
 import { pendingFinance, readFinance, storageKeys } from './lib/storage.js'
 import { calculateSummary } from './lib/summary.js'
 
 const sections = [
   { id: 'overview', title: 'Обзор', description: 'Расходы семьи за текущий месяц.' },
-  { id: 'expenses', title: 'Траты', step: 2 },
-  { id: 'budget', title: 'Бюджет', step: 2 },
+  { id: 'expenses', title: 'Траты', description: 'Записывайте расходы и выбирайте период просмотра.' },
+  { id: 'budget', title: 'Бюджет', description: 'Планируйте расходы и следите за лимитами.' },
   { id: 'savings', title: 'Накопления', step: 4 },
   { id: 'incomes', title: 'Доходы', step: 3 },
   { id: 'obligations', title: 'Обязательные платежи', step: 3 },
@@ -32,17 +33,18 @@ function App() {
   const [sources, setSources] = useState(pendingFinance)
   const [now, setNow] = useState(() => new Date())
   const heading = useRef(null)
+  const refreshRevision = useRef(0)
   const section = sections.find((item) => item.id === sectionId)
+  const summary = calculateSummary(sources, now)
 
   useEffect(() => {
     let active = true
-    let revision = 0
     // Перечитывает данные при возвращении, смене дня и сообщениях других вкладок.
     async function refresh() {
-      const request = ++revision
+      const request = ++refreshRevision.current
       setNow(new Date())
       const next = await readFinance()
-      if (active && request === revision) setSources(next)
+      if (active && request === refreshRevision.current) setSources(next)
     }
     // Обрабатывает ключи приложения и очистку хранилища.
     function onStorage(event) {
@@ -98,6 +100,19 @@ function App() {
     requestAnimationFrame(() => heading.current?.focus())
   }
 
+  // Применяет подтверждённый документ, исключая более старый результат перечитывания.
+  function applyDaily(document) {
+    refreshRevision.current += 1
+    setSources((current) => ({ ...current, daily: { document, error: '' } }))
+    setNow(new Date())
+  }
+
+  // Отмечает недоступный источник, сохраняя независимые разделы.
+  function markDailyUnreadable(error) {
+    refreshRevision.current += 1
+    setSources((current) => ({ ...current, daily: { document: null, error } }))
+  }
+
   return (
     <div className="mx-auto min-h-screen w-full min-w-0 max-w-360">
       <a href="#main-content" className="absolute left-4 top-2 z-10 -translate-y-32 rounded-sm bg-background p-4 text-primary focus:translate-y-0">К содержимому</a>
@@ -105,13 +120,15 @@ function App() {
       <main id="main-content" tabIndex={-1} className="min-w-0 px-4 py-8 md:px-8">
         <header className="mb-8">
           <p className="mb-2 text-label font-bold tracking-widest text-primary">СЕМЕЙНЫЕ ФИНАНСЫ</p>
-          <h1 ref={heading} tabIndex={-1} className="text-headline font-bold wrap-anywhere">{section.title}</h1>
+          <h1 id="page-title" ref={heading} tabIndex={-1} className="text-headline font-bold wrap-anywhere">{section.title}</h1>
           {section.description && <p className="mt-2 text-muted-foreground">{section.description}</p>}
         </header>
         <div aria-live="polite" className="grid gap-4">
           {Object.entries(sources).filter(([, source]) => source.error).map(([name, source]) => <p key={name} role="alert" className="mb-4 rounded-md border border-destructive p-4 text-destructive wrap-anywhere">{source.error}</p>)}
         </div>
-        {sectionId === 'overview' ? <Overview summary={calculateSummary(sources, now)} now={now} onNavigate={navigate} /> : <PendingSection title={section.title} step={section.step} />}
+        {sectionId === 'overview' && <Overview summary={summary} now={now} onNavigate={navigate} />}
+        <DailyWorkspace sectionId={sectionId} daily={sources.daily.document} summary={summary} now={now} onNavigate={navigate} onNow={() => setNow(new Date())} onSaved={applyDaily} onUnreadable={markDailyUnreadable} />
+        {['savings', 'incomes', 'obligations'].includes(sectionId) && <PendingSection title={section.title} step={section.step} />}
       </main>
       <footer className="border-t border-border px-4 py-6 text-body-small text-muted-foreground md:px-8">Семейные расходы · Данные хранятся в этом браузере</footer>
     </div>

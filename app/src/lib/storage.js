@@ -64,3 +64,34 @@ export async function readFinance(storage, locks = navigator.locks) {
 export function pendingFinance() {
   return Object.fromEntries(Object.keys(sources).map((name) => [name, { document: null, error: '' }]))
 }
+
+// Перечитывает и изменяет общий документ внутри той же очереди, что и старая страница.
+export async function updateDaily(change, storage, locks = navigator.locks) {
+  // Сохраняет проверенный результат одной записью, не меняя исходный документ.
+  function commit() {
+    let availableStorage
+    let current
+    try {
+      availableStorage = storage ?? window.localStorage
+      current = migrateDaily(availableStorage)
+    } catch {
+      const error = new Error('Не удалось прочитать статьи и траты. Исходные данные сохранены. Обновите страницу.')
+      error.unreadable = true
+      throw error
+    }
+    let next
+    try {
+      next = validateDaily(change(current))
+    } catch (error) {
+      error.currentDocument = current
+      throw error
+    }
+    try {
+      availableStorage.setItem(storageKeys.daily, JSON.stringify(next))
+    } catch {
+      throw new Error('Не удалось сохранить изменения. Введённые поля оставлены. Попробуйте снова.')
+    }
+    return next
+  }
+  return locks?.request ? locks.request(storageKeys.daily, commit) : commit()
+}
