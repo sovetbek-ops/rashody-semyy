@@ -3,6 +3,7 @@ import Header from './components/Header.jsx'
 import Overview from './components/Overview.jsx'
 import PendingSection from './components/PendingSection.jsx'
 import DailyWorkspace from './components/DailyWorkspace.jsx'
+import PaymentsWorkspace from './components/PaymentsWorkspace.jsx'
 import { pendingFinance, readFinance, storageKeys } from './lib/storage.js'
 import { calculateSummary } from './lib/summary.js'
 
@@ -11,8 +12,8 @@ const sections = [
   { id: 'expenses', title: 'Траты', description: 'Записывайте расходы и выбирайте период просмотра.' },
   { id: 'budget', title: 'Бюджет', description: 'Планируйте расходы и следите за лимитами.' },
   { id: 'savings', title: 'Накопления', step: 4 },
-  { id: 'incomes', title: 'Доходы', step: 3 },
-  { id: 'obligations', title: 'Обязательные платежи', step: 3 },
+  { id: 'incomes', title: 'Доходы', description: 'Записывайте поступления и выбирайте период просмотра.' },
+  { id: 'obligations', title: 'Обязательные платежи', description: 'Планируйте обязательства и отмечайте оплату.' },
 ]
 
 // Читает тему и сообщает о недоступности хранилища.
@@ -113,6 +114,19 @@ function App() {
     setSources((current) => ({ ...current, daily: { document: null, error } }))
   }
 
+  // Применяет записанный независимый источник, исключая устаревшее перечитывание.
+  function applySource(name, document) {
+    refreshRevision.current += 1
+    setSources((current) => ({ ...current, [name]: { document, error: '' } }))
+    setNow(new Date())
+  }
+
+  // Скрывает недостоверные итоги только недоступного источника.
+  function markSourceUnreadable(name, error) {
+    refreshRevision.current += 1
+    setSources((current) => ({ ...current, [name]: { document: null, error } }))
+  }
+
   return (
     <div className="mx-auto min-h-screen w-full min-w-0 max-w-360">
       <a href="#main-content" className="absolute left-4 top-2 z-10 -translate-y-32 rounded-sm bg-background p-4 text-primary focus:translate-y-0">К содержимому</a>
@@ -128,7 +142,8 @@ function App() {
         </div>
         {sectionId === 'overview' && <Overview summary={summary} now={now} onNavigate={navigate} />}
         <DailyWorkspace sectionId={sectionId} daily={sources.daily.document} summary={summary} now={now} onNavigate={navigate} onNow={() => setNow(new Date())} onSaved={applyDaily} onUnreadable={markDailyUnreadable} />
-        {['savings', 'incomes', 'obligations'].includes(sectionId) && <PendingSection title={section.title} step={section.step} />}
+        <PaymentsWorkspace sectionId={sectionId} incomes={sources.incomes.document} obligations={sources.obligations.document} now={now} summary={summary} onNow={() => setNow(new Date())} onSaved={applySource} onUnreadable={markSourceUnreadable} />
+        {sectionId === 'savings' && <PendingSection title={section.title} step={section.step} />}
       </main>
       <footer className="border-t border-border px-4 py-6 text-body-small text-muted-foreground md:px-8">Семейные расходы · Данные хранятся в этом браузере</footer>
     </div>

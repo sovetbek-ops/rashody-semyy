@@ -1,4 +1,5 @@
 import { articlePlanBetween, goalBalance, localDate, total } from './finance.js'
+import { obligationScheduleReady } from './payments.js'
 
 // Форматирует точное целое число либо показывает неизвестную сумму.
 export function formatMoney(value) {
@@ -23,7 +24,7 @@ export function calculateSummary(sources, now = new Date()) {
   const plan = daily ? daily.articles.reduce((sum, article) => sum + (articlePlanBetween(article, first, last) ?? 0n), 0n) : null
   const income = incomes ? total(incomes.records.filter((item) => item.date.startsWith(`${month}-`))) : null
   const paid = obligations ? total(obligations.payments.filter((item) => item.status === 'paid' && item.paidDate.startsWith(`${month}-`))) : null
-  const reserved = obligations ? total(obligations.payments.filter((item) => item.status === 'unpaid')) : null
+  const reserved = obligations && obligationScheduleReady(obligations, localDate(now)) ? total(obligations.payments.filter((item) => item.status === 'unpaid')) : null
   const saved = savings ? savings.goals.reduce((sum, goal) => {
     const balance = goalBalance(goal)
     return sum + (balance > 0n ? balance : 0n)

@@ -1,4 +1,5 @@
 import { localDate, validExpense, validLimits, validateDaily, validateIncomes, validateObligations, validateSavings } from './finance.js'
+import { obligationScheduleReady, synchronizeObligations } from './payments.js'
 
 export const storageKeys = {
   daily: 'family-daily-budgets-v1',
@@ -48,16 +49,53 @@ export async function readFinance(storage, locks = navigator.locks) {
       if (name === 'daily') {
         const migrate = () => migrateDaily(availableStorage)
         document = locks?.request ? await locks.request(storageKeys.daily, migrate) : migrate()
+      } else if (name === 'obligations') {
+        document = await updateSource(name, (current) => synchronizeObligations(current), availableStorage, locks)
       } else {
         const raw = availableStorage.getItem(storageKeys[name])
         document = source.validate(raw === null ? source.empty : JSON.parse(raw))
       }
       return [name, { document, error: '' }]
     } catch {
-      return [name, { document: null, error: `Не удалось прочитать или перенести ${source.label}. Исходные данные сохранены. Попробуйте обновить страницу.` }]
+      return [name, { document: null, error: name === 'obligations' ? 'Не удалось прочитать платежи или сохранить новые повторения. Резерв неизвестен. Исходные данные сохранены. Попробуйте обновить страницу.' : `Не удалось прочитать или перенести ${source.label}. Исходные данные сохранены. Попробуйте обновить страницу.` }]
     }
   }))
   return Object.fromEntries(entries)
+}
+
+// Перечитывает независимый источник в общей со старой страницей очереди и сохраняет целиком.
+export async function updateSource(name, change, storage, locks = navigator.locks) {
+  const source = sources[name]
+  // Не заменяет непрочитанный документ и не сообщает об успехе при отказе записи.
+  function commit() {
+    let availableStorage
+    let current
+    try {
+      availableStorage = storage ?? window.localStorage
+      const raw = availableStorage.getItem(storageKeys[name])
+      current = source.validate(raw === null ? source.empty : JSON.parse(raw))
+    } catch {
+      const error = new Error(`Не удалось прочитать ${source.label}. Исходные данные сохранены. Обновите страницу.`)
+      error.unreadable = true
+      throw error
+    }
+    let next
+    try {
+      next = source.validate(change(current))
+    } catch (error) {
+      error.currentDocument = current
+      throw error
+    }
+    try {
+      if (JSON.stringify(next) !== JSON.stringify(current)) availableStorage.setItem(storageKeys[name], JSON.stringify(next))
+    } catch {
+      const error = new Error('Не удалось сохранить изменения. Введённые поля оставлены. Попробуйте снова.')
+      error.unreadable = name === 'obligations' && !obligationScheduleReady(current)
+      throw error
+    }
+    return next
+  }
+  return locks?.request ? locks.request(storageKeys[name], commit) : commit()
 }
 
 // Создаёт состояние ожидания, не выдавая непрочитанные суммы за ноль.
